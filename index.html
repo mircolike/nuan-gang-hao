@@ -34,7 +34,10 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 .act.flash{border-color:#e8b34b;box-shadow:0 0 12px rgba(232,179,75,.7);background:rgba(84,62,32,.95)}
 #out-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #out-fx{position:absolute;inset:0;pointer-events:none;z-index:1}
-#topbar2{position:absolute;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
+#topbar2{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
+#out-clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
+#out-status{position:absolute;left:14px;bottom:170px;z-index:6;display:flex;gap:8px}
+#out-status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:4px 11px;font-size:12px;color:#f0e3c2}
 #out-name{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;text-shadow:0 1px 6px #000}
 #out-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
 #out-narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:86px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.65;backdrop-filter:blur(4px);z-index:5}
@@ -94,7 +97,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
       <div><div id="place-name">青海湖</div><div id="place-sub">星空之下，湖水如镜</div></div>
       <div id="clock"><span id="clock-t">夜里 9:00</span><small id="clock-d">旅程第 1 天</small></div>
     </div>
-    <div id="status"><span id="st-mood"></span><span id="st-energy"></span></div>
+    <div id="status"><span id="st-mood"></span><span id="st-energy"></span><span id="st-full"></span></div>
     <div id="narr">暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。</div>
     <div id="actions">
       <div class="act" data-a="cook"><span>🍳</span>煮饭</div>
@@ -111,7 +114,8 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
   <div class="screen" id="scr-outside">
     <img id="out-bg" alt="">
     <canvas id="out-fx"></canvas>
-    <div id="topbar2"><div><div id="out-name"></div><div id="out-sub"></div></div></div>
+    <div id="topbar2"><div><div id="out-name"></div><div id="out-sub"></div></div><div id="out-clock"></div></div>
+    <div id="out-status"><span id="ost-mood"></span><span id="ost-energy"></span><span id="ost-full"></span></div>
     <div id="out-narr"></div>
     <button class="back-btn" onclick="show('home')">← 回车上</button>
   </div>
@@ -182,8 +186,8 @@ const ACT_TEXT={
  read:['台灯的光晕落在书页上，你读得很慢，偶尔抬头看一眼窗外。','书里是别人的远方，窗外是你的。'],
  sleep:['你钻进被窝，绗缝被蓬松又暖和。听着外面的动静，慢慢睡着了。']
 };
-let S=JSON.parse(localStorage.getItem('nuanganghao')||'null')||{place:'qinghai',day:1,hour:21,step:{},done:{},souvenirs:[],mood:70,energy:80};
-if(S.mood===undefined){S.mood=70;S.energy=80}
+let S=JSON.parse(localStorage.getItem('nuanganghao')||'null')||{place:'qinghai',day:1,hour:21,step:{},done:{},souvenirs:[],mood:70,energy:80,full:65};
+if(S.mood===undefined){S.mood=70;S.energy=80}if(S.full===undefined)S.full=65
 function save(){localStorage.setItem('nuanganghao',JSON.stringify(S))}
 const $=id=>document.getElementById(id);
 function show(n){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('scr-'+n).classList.add('on');closeSheet();if(n==='album')renderAlbum();if(n==='world')renderWorld();if(n==='region')renderRegion();if(n==='home')renderHome()}
@@ -210,11 +214,13 @@ function renderHome(){
  $('clock-t').textContent=clockStr();
  const moodTxt=S.mood>=80?'心情很好':S.mood>=60?'心情不错':S.mood>=40?'心情平平':'有点低落';
  const enTxt=S.energy>=75?'精神饱满':S.energy>=50?'有点倦了':S.energy>=25?'很困':'困得睁不开眼';
- $('st-mood').textContent='😊 '+moodTxt;$('st-energy').textContent='⚡ '+enTxt;$('clock-d').textContent='旅程第 '+S.day+' 天';
+ $('st-mood').textContent='😊 '+moodTxt;$('st-energy').textContent='⚡ '+enTxt;
+ const fullTxt=S.full>=80?'吃得很饱':S.full>=55?'不饿':S.full>=30?'有点饿':'饿坏了';
+ $('st-full').textContent='🍚 '+fullTxt;$('clock-d').textContent='旅程第 '+S.day+' 天';
  startFx(p.weather);
 
 }
-function advance(hours){S.energy=Math.max(0,S.energy-hours*3);S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}save()}
+function advance(hours){S.energy=Math.max(0,S.energy-hours*3);S.full=Math.max(0,S.full-hours*4);S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}save()}
 let busy=false;
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  if(busy)return;
@@ -223,7 +229,7 @@ document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  if(a==='map'){show('world');return}
  if(a==='album'){show('album');return}
  if(a==='sound'){toggleSound();return}
- if(a==='walk'){bump(9,-6);advance(1);renderOutside();show('outside');return}
+ if(a==='walk'){bump(9,-6,-5);advance(1);save();renderHome();renderOutside();show('outside');return}
  const p=PLACES[S.place],step=S.step[S.place]||0;
  if(a==='sleep'){
    busy=true;$('dim').style.opacity=.92;
@@ -234,10 +240,10 @@ document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  sfx(a);
  doAction(a);
 });
-function bump(m,e){S.mood=Math.max(0,Math.min(100,S.mood+m));S.energy=Math.max(0,Math.min(100,S.energy+e))}
+function bump(m,e,f){S.mood=Math.max(0,Math.min(100,S.mood+m));S.energy=Math.max(0,Math.min(100,S.energy+e));S.full=Math.max(0,Math.min(100,S.full+(f||0)))}
 function doAction(a){
- const eff={cook:[6,-4],coffee:[5,8],read:[7,-3],sleep:[8,45]}[a]||[0,0];
- bump(eff[0],eff[1]);
+ const eff={cook:[6,-4,45],coffee:[5,8,6],read:[7,-3,0],sleep:[8,45,-15]}[a]||[0,0,0];
+ bump(eff[0],eff[1],eff[2]);
  const p=PLACES[S.place],step=S.step[S.place]||0;
  if(!S.done[S.place]&&p.event.steps[step]&&p.event.steps[step].need===a){
    narr(p.event.steps[step].text);
@@ -251,6 +257,7 @@ function doAction(a){
    const arr=ACT_TEXT[a];narr(arr[Math.floor(Math.random()*arr.length)]);
  }
  if(S.energy<25&&a!=='sleep')narr($('narr').textContent+'（眼皮直打架，该睡觉了。）');
+ else if(S.full<25&&a!=='cook')narr($('narr').textContent+'（肚子咕咕叫，该煮点吃的了。）');
  save();renderHome();
 }
 function renderOutside(){
@@ -259,6 +266,8 @@ function renderOutside(){
  const L=lightLevel(p);
  $('out-bg').style.filter=`brightness(${L.out}) saturate(${L.sat})`;
  $('out-name').textContent=p.name;$('out-sub').textContent=p.sub+' · 下车散步';
+ $('out-clock').innerHTML=clockStr()+'<br><small style="color:#bfae8c">旅程第 '+S.day+' 天</small>';
+ $('ost-mood').textContent=$('st-mood').textContent;$('ost-energy').textContent=$('st-energy').textContent;$('ost-full').textContent=$('st-full').textContent;
  const arr=WALK_TEXT[S.place];
  $('out-narr').textContent=arr[Math.floor(Math.random()*arr.length)];
  startFx(p.weather,'out-fx');
@@ -297,7 +306,7 @@ function travelTo(id){
  $('travel').classList.add('on');
  let w=0;const bar=$('travel-bar');bar.style.width='0';
  const iv=setInterval(()=>{w+=4;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
-   $('travel').classList.remove('on');S.place=id;advance(3);bump(6,-6);save();show('home');renderHome();narr(p.arrive);if(soundOn){startAmbience(p.weather);sfx('travel')}
+   $('travel').classList.remove('on');S.place=id;advance(3);bump(6,-6,-8);save();show('home');renderHome();narr(p.arrive);if(soundOn){startAmbience(p.weather);sfx('travel')}
  }},90);
 }
 function openSheet(html){$('sheet').innerHTML=html;$('sheet').classList.add('on')}
@@ -339,58 +348,86 @@ function audioInit(){
  AC=new (window.AudioContext||window.webkitAudioContext)();
  master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
 }
+let delaySend=null;
+function makeDelay(){
+ const d=AC.createDelay(1);d.delayTime.value=.38;
+ const fb=AC.createGain();fb.gain.value=.42;
+ const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;
+ const wet=AC.createGain();wet.gain.value=.5;
+ d.connect(f);f.connect(fb);fb.connect(d);d.connect(wet);wet.connect(master);
+ delaySend=AC.createGain();delaySend.gain.value=1;delaySend.connect(d);
+}
 function pluck(freq,vol,dur){
- const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
- o.type='triangle';o.frequency.value=freq;
- f.type='lowpass';f.frequency.value=1800;
- g.gain.setValueAtTime(0,AC.currentTime);
- g.gain.linearRampToValueAtTime(vol,AC.currentTime+.02);
- g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
- o.connect(f);f.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+dur+.1);
+ // piano-ish: fundamental + harmonics, soft attack
+ [[1,1],[2,.35],[3,.12]].forEach(([m,a])=>{
+  const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type='sine';o.frequency.value=freq*m;
+  f.type='lowpass';f.frequency.value=2600;
+  g.gain.setValueAtTime(0,AC.currentTime);
+  g.gain.linearRampToValueAtTime(vol*a,AC.currentTime+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
+  o.connect(f);f.connect(g);g.connect(master);if(delaySend)g.connect(delaySend);
+  o.start();o.stop(AC.currentTime+dur+.1);
+ });
 }
 function pad(freq,vol,dur){
- const o=AC.createOscillator(),g=AC.createGain();
- o.type='sine';o.frequency.value=freq;
- g.gain.setValueAtTime(0,AC.currentTime);
- g.gain.linearRampToValueAtTime(vol,AC.currentTime+2);
- g.gain.linearRampToValueAtTime(0,AC.currentTime+dur);
- o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+dur+.1);
+ [0,4].forEach(det=>{
+  const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type='triangle';o.frequency.value=freq;o.detune.value=det-2;
+  f.type='lowpass';f.frequency.value=900;
+  g.gain.setValueAtTime(0,AC.currentTime);
+  g.gain.linearRampToValueAtTime(vol,AC.currentTime+2.5);
+  g.gain.setValueAtTime(vol,AC.currentTime+dur-2.5);
+  g.gain.linearRampToValueAtTime(0,AC.currentTime+dur);
+  o.connect(f);f.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+dur+.1);
+ });
 }
 function noiseSrc(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
  const src=AC.createBufferSource();src.buffer=b;src.loop=true;return src}
 function startAmbience(weather){
  stopAmbience();
  if(weather==='rain'){
   const src=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
-  f.type='lowpass';f.frequency.value=1400;g.gain.value=.05;
+  f.type='lowpass';f.frequency.value=1100;g.gain.value=.14;
   src.connect(f);f.connect(g);g.connect(master);src.start();ambNodes=[src];
  }else if(weather==='snow'){
   const src=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
-  f.type='bandpass';f.frequency.value=500;f.Q.value=.6;g.gain.value=.018;
-  lfo.frequency.value=.07;lg.gain.value=.010;lfo.connect(lg);lg.connect(g.gain);
+  f.type='bandpass';f.frequency.value=420;f.Q.value=.5;g.gain.value=.05;
+  lfo.frequency.value=.06;lg.gain.value=.028;lfo.connect(lg);lg.connect(g.gain);
   src.connect(f);f.connect(g);g.connect(master);src.start();lfo.start();ambNodes=[src,lfo];
  }
 }
 function stopAmbience(){ambNodes.forEach(n=>{try{n.stop()}catch(e){}});ambNodes=[]}
+const PROG={qinghai:[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]],
+ temple:[[196,246.9,293.7],[146.8,196,246.9],[164.8,220,261.6],[130.8,164.8,196]],
+ jiangnan:[[293.7,349.2,440],[261.6,329.6,392],[220,261.6,329.6],[246.9,293.7,392]]};
+let chordIdx=0;
 function musicLoop(){
  if(!soundOn)return;
- const scale=SCALES[S.place]||SCALES.qinghai;
- const root=scale[0];
- if(Math.random()<.5)pad(root/2,.05,9);
- if(Math.random()<.35)pad(scale[2]/2,.035,9);
- const n=1+Math.floor(Math.random()*3);
- for(let i=0;i<n;i++){
-  setTimeout(()=>{if(soundOn)pluck(scale[Math.floor(Math.random()*scale.length)]*(Math.random()<.25?2:1),.10,3.2)},i*(900+Math.random()*700));
+ const prog=PROG[S.place]||PROG.qinghai;
+ const chord=prog[chordIdx%prog.length];chordIdx++;
+ chord.forEach(f=>pad(f/2,.028,11));
+ pad(chord[0]/4,.04,11);
+ // gentle arpeggio melody over the chord, stepwise
+ const notes=[...chord,chord[0]*2,chord[1]*2];
+ let t=600+Math.random()*600;
+ const count=3+Math.floor(Math.random()*3);
+ let idx=Math.floor(Math.random()*notes.length);
+ for(let i=0;i<count;i++){
+  idx=Math.max(0,Math.min(notes.length-1,idx+(Math.random()<.5?-1:1)*(Math.random()<.3?2:1)));
+  const f=notes[idx];
+  setTimeout(()=>{if(soundOn)pluck(f,.075,4.5)},t);
+  t+=1100+Math.random()*900;
  }
- musicTimer=setTimeout(musicLoop,4200+Math.random()*2600);
+ musicTimer=setTimeout(musicLoop,9500+Math.random()*2000);
 }
 function toggleSound(){
  if(!AC)audioInit();
  if(AC.state==='suspended')AC.resume();
  soundOn=!soundOn;
  $('sound-ic').textContent=soundOn?'🔊':'🔇';
- if(soundOn){startAmbience(PLACES[S.place].weather);musicLoop();toast('🎵 音乐与环境声已开')}
+ if(soundOn){if(!delaySend)makeDelay();startAmbience(PLACES[S.place].weather);musicLoop();toast('🎵 音乐与环境声已开')}
  else{stopAmbience();clearTimeout(musicTimer)}
 }
 function sfx(kind){
