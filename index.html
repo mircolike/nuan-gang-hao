@@ -229,7 +229,7 @@ document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  if(a==='map'){show('world');return}
  if(a==='album'){show('album');return}
  if(a==='sound'){toggleSound();return}
- if(a==='walk'){bump(9,-6,-5);advance(1);save();renderHome();renderOutside();show('outside');return}
+ if(a==='walk'){bump(9,-6,-5);advance(1);save();renderHome();show('outside');renderOutside();return}
  const p=PLACES[S.place],step=S.step[S.place]||0;
  if(a==='sleep'){
    busy=true;$('dim').style.opacity=.92;
@@ -323,7 +323,7 @@ function renderAlbum(){
 let fxTimer=null;
 function startFx(kind,cid){
  const c=$(cid||'fx'),ctx=c.getContext('2d');
- c.width=c.offsetWidth;c.height=c.offsetHeight;
+ c.width=c.offsetWidth||Math.min(window.innerWidth,520);c.height=c.offsetHeight||window.innerHeight;
  if(fxTimer)cancelAnimationFrame(fxTimer);
  if(kind==='clear'){ctx.clearRect(0,0,c.width,c.height);return}
  const N=kind==='snow'?90:130;
