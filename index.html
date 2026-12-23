@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>暖港号</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+#app{position:relative;width:100vw;height:100dvh;max-width:520px;margin:0 auto;overflow:hidden;background:#0b1220}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+/* home scene */
+#scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#scene-home{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:cover}
+#fx{position:absolute;inset:0;pointer-events:none}
+#dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
+#topbar{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
+#place-name{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;text-shadow:0 1px 6px #000}
+#place-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
+#clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
+#clock small{display:block;color:#bfae8c;font-size:11px;margin-top:2px}
+#narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:118px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.65;backdrop-filter:blur(4px);z-index:5;min-height:52px}
+#actions{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:7px;background:linear-gradient(transparent,rgba(5,8,16,.8) 40%);z-index:5}
+.act{background:rgba(32,26,18,.85);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:9px 0 7px;font-size:13px;text-align:center;cursor:pointer}
+.act span{display:block;font-size:19px;margin-bottom:2px}
+.act:active{background:rgba(84,62,32,.9)}
+.act.hot{border-color:#e8b34b;box-shadow:0 0 10px rgba(232,179,75,.45)}
+/* map screens */
+.map-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100dvh)*0.5627));max-height:100%;aspect-ratio:780/1386;background-size:100% 100%;background-position:center;background-color:#e6d7b8}
+#world-pins,#region-pins{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100dvh)*0.5627));max-height:100%;aspect-ratio:780/1386;pointer-events:none;z-index:4}
+#scr-world,#scr-region{background:#e6d7b8}
+.map-head{position:absolute;top:0;left:0;right:0;padding:16px;background:linear-gradient(rgba(5,8,16,.6),transparent);z-index:5}
+.map-head h1{font-size:22px;letter-spacing:4px}
+.map-head p{font-size:12px;color:#d8c9a3;margin-top:4px}
+.pin{position:absolute;transform:translate(-50%,-22px);text-align:center;cursor:pointer;z-index:4;pointer-events:auto}
+.pin .dot{width:44px;height:44px;margin:0 auto;border-radius:50%;background:rgba(20,26,42,.88);border:2px solid #e8b34b;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pin .lbl{margin-top:4px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 5px #000,0 0 8px #000;white-space:nowrap}
+.pin .st{font-size:11px;color:#ffd98a;text-shadow:0 1px 4px #000}
+.pin.locked .dot{border-color:#8a93a5;filter:grayscale(.7)}
+.pin.locked .lbl{color:#cfd6e2}
+.pin.here .dot{border-color:#7ee2a0;box-shadow:0 0 14px rgba(126,226,160,.7)}
+.back-btn{position:absolute;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;background:rgba(20,26,42,.9);border:1px solid rgba(216,190,140,.5);color:#f3e9d2;border-radius:12px;padding:10px 18px;font-size:14px;cursor:pointer}
+/* sheet */
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,34,.97);border-top:1px solid rgba(216,190,140,.4);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .35s}
+#sheet.on{transform:none}
+#sheet h2{font-size:19px;letter-spacing:2px;margin-bottom:6px}
+#sheet .desc{font-size:14px;line-height:1.7;color:#e2d5b8}
+#sheet .meta{font-size:12px;color:#bfae8c;margin:10px 0 16px;line-height:1.8}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(180deg,#c98f2e,#a8741f);color:#fff8ea;font-size:16px;font-weight:600;letter-spacing:2px;cursor:pointer}
+.btn:disabled{background:#3a4152;color:#9aa3b5}
+.btn.ghost{background:transparent;border:1px solid rgba(216,190,140,.5);color:#e8dcc0;margin-top:10px}
+/* album */
+#album{position:absolute;inset:0;background:linear-gradient(180deg,#141a2c,#0b1220);overflow-y:auto;padding:20px 16px 90px}
+#album h1{font-size:22px;letter-spacing:4px;margin-bottom:4px}
+#album .sub{font-size:12px;color:#bfae8c;margin-bottom:18px}
+.card{display:flex;gap:14px;background:rgba(255,248,234,.06);border:1px solid rgba(216,190,140,.3);border-radius:16px;padding:14px;margin-bottom:12px;align-items:center}
+.card .ic{font-size:38px;width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(232,179,75,.12);border-radius:14px}
+.card h3{font-size:16px;margin-bottom:4px}
+.card p{font-size:13px;color:#d8c9a3;line-height:1.6}
+.card.empty{opacity:.45}
+#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%) translateY(-8px);background:rgba(12,16,28,.92);border:1px solid rgba(232,179,75,.6);color:#ffe9bb;padding:12px 20px;border-radius:14px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:.4s;text-align:center;max-width:86%}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#travel{position:absolute;inset:0;z-index:30;background:#05080f;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:30px}
+#travel.on{display:flex}
+#travel .ship{font-size:52px;animation:float 2.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#travel p{color:#d8c9a3;font-size:15px;line-height:1.8}
+#travel .bar{width:70%;height:4px;background:#232c44;border-radius:2px;overflow:hidden}
+#travel .bar i{display:block;height:100%;width:0;background:#e8b34b;transition:width .3s linear}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HOME -->
+  <div class="screen on" id="scr-home">
+    <img id="scene-bg" alt="">
+    <img id="scene-home" src="assets/home.webp" alt="">
+    <canvas id="fx"></canvas>
+    <div id="dim"></div>
+    <div id="topbar">
+      <div><div id="place-name">青海湖</div><div id="place-sub">星空之下，湖水如镜</div></div>
+      <div id="clock"><span id="clock-t">夜里 9:00</span><small id="clock-d">旅程第 1 天</small></div>
+    </div>
+    <div id="narr">暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。</div>
+    <div id="actions">
+      <div class="act" data-a="cook"><span>🍳</span>煮饭</div>
+      <div class="act" data-a="coffee"><span>☕</span>咖啡</div>
+      <div class="act" data-a="read"><span>📖</span>读书</div>
+      <div class="act" data-a="sleep"><span>🌙</span>睡觉</div>
+      <div class="act" data-a="album"><span>🎐</span>纪念册</div>
+      <div class="act" data-a="map"><span>🗺️</span>出发</div>
+    </div>
+  </div>
+  <!-- WORLD MAP -->
+  <div class="screen" id="scr-world">
+    <img class="map-wrap" id="world-bg" alt="">
+    <div class="map-head"><h1>世界</h1><p>冰墙环绕着已知世界，墙外还有更远的地方。</p></div>
+    <div id="world-pins"></div>
+    <button class="back-btn" onclick="show('home')">← 回到车里</button>
+  </div>
+  <!-- REGION MAP -->
+  <div class="screen" id="scr-region">
+    <img class="map-wrap" id="region-bg" alt="">
+    <div class="map-head"><h1 id="region-name">亚洲区</h1><p>点一个地方，暖港号就开过去。</p></div>
+    <div id="region-pins"></div>
+    <button class="back-btn" onclick="show('world')">← 世界地图</button>
+  </div>
+  <!-- ALBUM -->
+  <div class="screen" id="scr-album">
+    <div id="album"></div>
+    <button class="back-btn" onclick="show('home')">← 回到车里</button>
+  </div>
+  <div id="sheet"></div>
+  <div id="toast"></div>
+  <div id="travel"><div class="ship">🚐</div><p id="travel-txt"></p><div class="bar"><i id="travel-bar"></i></div></div>
+</div>
+<script>
+const PLACES={
+ qinghai:{name:'青海湖',sub:'星空之下，湖水如镜',img:'assets/qinghai-lake.webp',icon:'🌌',x:34,y:46,weather:'clear',
+  desc:'高原上的大湖，夜里银河横贯天际，湖面把星星一颗不落倒映出来。',
+  arrive:'暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。',
+  event:{title:'等银河升起',steps:[
+   {need:'coffee',text:'你泡了杯咖啡，坐在窗边。湖面起了微澜，星星在水里轻轻晃。银河还低，再等等。'},
+   {need:'read',text:'读了几页书再抬头，银河已经升到天窗正中央，亮得不像话。湖边草丛里有什么在微微发光。'},
+   {need:'cook',text:'你煮了锅热汤，端到窗边慢慢喝。吃完下车走走，在草丛里捡到一块深蓝色的石头，表面布满银色星纹——像把今晚的星空揣进了口袋。'}],
+   souvenir:{icon:'🪨',name:'星纹石',desc:'青海湖畔捡到的深蓝石头，银色星纹像凝固的银河。'}}},
+ temple:{name:'雪山古寺',sub:'雪夜，石灯笼亮着',img:'assets/temple-snow.webp',icon:'🏯',x:15,y:55,weather:'snow',
+  desc:'雪山脚下的古寺，雪夜里只有门前石灯笼亮着一团暖光。',
+  arrive:'雪下得正紧。暖港号停在寺外的雪坡上，石灯笼的暖光在雪幕里晕开一小团。车底传来细细的叫声。',
+  event:{title:'雪夜的客人',steps:[
+   {need:'cook',text:'你煮了碗热面，香味飘出去。车底的叫声停了，一只寺猫探出头，抖掉耳朵上的雪，盯着你的碗。'},
+   {need:'coffee',text:'你倒了小碟温水放在车门边。寺猫慢慢走出来，喝完水，蹭了蹭你的鞋，在暖炉边的垫子上团成一团睡着了。'},
+   {need:'sleep',text:'清晨醒来，雪停了。寺猫站在车外等你，领着你走到寺门前——门环上挂着一只铜风铃，风一吹，清清亮亮。老僧开门笑道：它替你选的。'}],
+   souvenir:{icon:'🎐',name:'铜风铃',desc:'雪山古寺的铜风铃，寺猫替你选的，风过时声音清亮。'}}},
+ jiangnan:{name:'江南水乡',sub:'雨夜，灯火倒映河面',img:'assets/jiangnan-rain.webp',icon:'🏮',x:80,y:55,weather:'rain',
+  desc:'白墙黛瓦的古镇，雨夜里河道倒映着两岸灯火，红灯笼在桥头晃。',
+  arrive:'雨丝斜斜地落。暖港号停在河边，隔水是白墙黛瓦的老房子，木窗透着暖光，评弹的调子混着雨声飘过来。',
+  event:{title:'隔水听评弹',steps:[
+   {need:'coffee',text:'你冲了咖啡，靠在窗边听。对岸茶馆里三弦响起，唱的是《声声慢》，雨打河面的声音正好合拍。'},
+   {need:'read',text:'你翻开书，读几行，听几句。雨小了些，红灯笼的倒影在河里拉得长长的。'},
+   {need:'cook',text:'你炖了锅腌笃鲜，香气飘过河面。茶馆老板娘撑伞过来，送你一只青花小碗：听了一晚上评弹的客人，该有一只碗。'}],
+   souvenir:{icon:'🍵',name:'青花小碗',desc:'江南茶馆老板娘送的青花小碗，盛汤正好。'}}}
+};
+const REGIONS=[
+ {id:'asia',name:'亚洲区',icon:'🏯',x:55,y:47,open:true},
+ {id:'europe',name:'欧洲区',icon:'🏰',x:27,y:44,open:false,lock:'需要船载模块'},
+ {id:'americas',name:'美洲区',icon:'🗽',x:74,y:45,open:false,lock:'需要船载模块'},
+ {id:'islands',name:'海洋诸岛',icon:'🏝️',x:64,y:60,open:false,lock:'需要船载模块'},
+ {id:'beyond',name:'冰墙之外',icon:'🧊',x:50,y:77,open:false,lock:'需要船载模块 + 飞行配件'}
+];
+const ACT_TEXT={
+ cook:['灶台的火苗舔着锅底，香气慢慢充满小小的车厢。','你给自己做了顿热乎的，窗外再冷，胃里是暖的。','锅里咕嘟咕嘟冒着泡，你靠在台边，看窗外的景色下饭。'],
+ coffee:['咖啡的香气和暖气混在一起，你捧着杯子，什么也不想。','热咖啡下肚，整个人松弛下来。窗外的世界再大，此刻也只是一幅画。'],
+ read:['台灯的光晕落在书页上，你读得很慢，偶尔抬头看一眼窗外。','书里是别人的远方，窗外是你的。'],
+ sleep:['你钻进被窝，绗缝被蓬松又暖和。听着外面的动静，慢慢睡着了。']
+};
+let S=JSON.parse(localStorage.getItem('nuanganghao')||'null')||{place:'qinghai',day:1,hour:21,step:{},done:{},souvenirs:[]};
+function save(){localStorage.setItem('nuanganghao',JSON.stringify(S))}
+const $=id=>document.getElementById(id);
+function show(n){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('scr-'+n).classList.add('on');closeSheet();if(n==='album')renderAlbum();if(n==='world')renderWorld();if(n==='region')renderRegion();if(n==='home')renderHome()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+function narr(t){$('narr').textContent=t}
+function clockStr(){const h=S.hour;const seg=h<5?'深夜':h<8?'清晨':h<12?'上午':h<14?'中午':h<18?'下午':h<21?'傍晚':'夜里';return seg+' '+(h%12||12)+':00'}
+function renderHome(){
+ const p=PLACES[S.place];
+ $('scene-bg').src=p.img;
+ $('place-name').textContent=p.name;$('place-sub').textContent=p.sub;
+ $('clock-t').textContent=clockStr();$('clock-d').textContent='旅程第 '+S.day+' 天';
+ startFx(p.weather);
+ const step=S.step[S.place]||0;
+ document.querySelectorAll('.act').forEach(b=>{
+  const need=!S.done[S.place]&&p.event.steps[step]&&p.event.steps[step].need===b.dataset.a;
+  b.classList.toggle('hot',!!need);
+ });
+}
+function advance(hours){S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}save()}
+let busy=false;
+document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
+ if(busy)return;
+ const a=b.dataset.a;
+ if(a==='map'){show('world');return}
+ if(a==='album'){show('album');return}
+ const p=PLACES[S.place],step=S.step[S.place]||0;
+ if(a==='sleep'){
+   busy=true;$('dim').style.opacity=.92;
+   setTimeout(()=>{$('dim').style.opacity=0;busy=false;advance(8);doAction('sleep')},1600);
+   narr('你钻进被窝，绗缝被蓬松又暖和……');return;
+ }
+ advance(a==='read'?2:1);
+ doAction(a);
+});
+function doAction(a){
+ const p=PLACES[S.place],step=S.step[S.place]||0;
+ if(!S.done[S.place]&&p.event.steps[step]&&p.event.steps[step].need===a){
+   narr(p.event.steps[step].text);
+   S.step[S.place]=step+1;
+   if(S.step[S.place]>=p.event.steps.length){
+     S.done[S.place]=true;
+     if(!S.souvenirs.includes(S.place))S.souvenirs.push(S.place);
+     setTimeout(()=>toast('🎁 获得纪念品：'+p.event.souvenir.name+'（在纪念册里）'),600);
+   }
+ }else{
+   const arr=ACT_TEXT[a];narr(arr[Math.floor(Math.random()*arr.length)]);
+ }
+ save();renderHome();
+}
+/* maps */
+function pinHTML(x,y,icon,label,sub,cls,onclick){
+ return `<div class="pin ${cls}" style="left:${x}%;top:${y}%" onclick="${onclick}"><div class="dot">${icon}</div><div class="lbl">${label}</div>${sub?`<div class="st">${sub}</div>`:''}</div>`;
+}
+function renderWorld(){
+ $('world-bg').src='assets/world-map.webp';
+ $('world-pins').innerHTML=REGIONS.map(r=>pinHTML(r.x,r.y,r.open?r.icon:'🔒',r.name,r.open?'':r.lock,r.open?'':'locked',`regionTap('${r.id}')`)).join('');
+}
+function regionTap(id){
+ const r=REGIONS.find(r=>r.id===id);
+ if(!r.open){openSheet(`<h2>${r.name}</h2><p class="desc">这片区域还去不了。暖港号现在只能在陆地上悬浮移动，跨海需要把车装进船里。</p><div class="meta">🔒 ${r.lock}<br>完成更多地点的事件，攒够旅费就能升级载具。</div><button class="btn ghost" onclick="closeSheet()">知道了</button>`);return}
+ show('region');
+}
+function renderRegion(){
+ $('region-bg').src='assets/asia-map.webp';
+ $('region-pins').innerHTML=Object.entries(PLACES).map(([id,p])=>{
+  const st=S.place===id?'🚐 在这里':S.done[id]?'✓ 事件完成':(S.step[id]>0?'事件进行中':'');
+  return pinHTML(p.x,p.y,p.icon,p.name,st,S.place===id?'here':'',`placeTap('${id}')`);
+ }).join('');
+}
+function placeTap(id){
+ const p=PLACES[id],here=S.place===id;
+ const ev=S.done[id]?'✓ 事件已完成，纪念品在纪念册里':`事件「${p.event.title}」进度 ${S.step[id]||0}/${p.event.steps.length}`;
+ openSheet(`<h2>${p.icon} ${p.name}</h2><p class="desc">${p.desc}</p><div class="meta">${ev}</div>
+ ${here?'<button class="btn" disabled>暖港号就在这里</button>':`<button class="btn" onclick="travelTo('${id}')">出发去${p.name}</button>`}
+ <button class="btn ghost" onclick="closeSheet()">再看看</button>`);
+}
+function travelTo(id){
+ closeSheet();
+ const p=PLACES[id];
+ $('travel-txt').innerHTML=`暖港号悬浮起来，沿着夜色向${p.name}驶去……<br>你在车里泡了杯茶，窗外的风景慢慢换了模样。`;
+ $('travel').classList.add('on');
+ let w=0;const bar=$('travel-bar');bar.style.width='0';
+ const iv=setInterval(()=>{w+=4;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
+   $('travel').classList.remove('on');S.place=id;advance(3);save();show('home');renderHome();narr(p.arrive);
+ }},90);
+}
+function openSheet(html){$('sheet').innerHTML=html;$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+function renderAlbum(){
+ const items=Object.entries(PLACES).map(([id,p])=>{
+  const got=S.souvenirs.includes(id);
+  return `<div class="card ${got?'':'empty'}"><div class="ic">${got?p.event.souvenir.icon:'❔'}</div><div><h3>${got?p.event.souvenir.name:'尚未获得'}</h3><p>${got?p.event.souvenir.desc:'完成「'+p.name+'」的事件后获得。'}</p></div></div>`;
+ }).join('');
+ $('album').innerHTML=`<h1>纪念册</h1><div class="sub">每件纪念品，都是一段路。已收集 ${S.souvenirs.length}/${Object.keys(PLACES).length}</div>${items}
+ <div class="card empty"><div class="ic">🧊</div><div><h3>冰墙之外</h3><p>终极目标：穿过冰墙，去看看墙外的世界。</p></div></div>`;
+}
+/* weather fx */
+let fxTimer=null;
+function startFx(kind){
+ const c=$('fx'),ctx=c.getContext('2d');
+ c.width=c.offsetWidth;c.height=c.offsetHeight;
+ if(fxTimer)cancelAnimationFrame(fxTimer);
+ if(kind==='clear'){ctx.clearRect(0,0,c.width,c.height);return}
+ const N=kind==='snow'?90:130;
+ const ps=Array.from({length:N},()=>({x:Math.random()*c.width,y:Math.random()*c.height,s:.6+Math.random()*1.6,v:kind==='snow'?.4+Math.random()*.8:9+Math.random()*7,d:Math.random()*Math.PI*2}));
+ (function loop(){
+  ctx.clearRect(0,0,c.width,c.height);
+  if(kind==='snow'){ctx.fillStyle='rgba(255,255,255,.85)';
+   ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.d+=.01)*.4;if(p.y>c.height){p.y=-4;p.x=Math.random()*c.width}
+    ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()});
+  }else{ctx.strokeStyle='rgba(190,210,240,.45)';ctx.lineWidth=1;
+   ps.forEach(p=>{p.y+=p.v;p.x+=1.6;if(p.y>c.height){p.y=-14;p.x=Math.random()*c.width}
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+13);ctx.stroke()});
+  }
+  fxTimer=requestAnimationFrame(loop);
+ })();
+}
+window.addEventListener('resize',()=>renderHome());
+renderHome();
+narr(PLACES[S.place].arrive);
+</script>
+</body>
+</html>
