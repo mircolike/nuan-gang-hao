@@ -190,7 +190,7 @@ let S=JSON.parse(localStorage.getItem('nuanganghao')||'null')||{place:'qinghai',
 if(S.mood===undefined){S.mood=70;S.energy=80}if(S.full===undefined)S.full=65
 function save(){localStorage.setItem('nuanganghao',JSON.stringify(S))}
 const $=id=>document.getElementById(id);
-function show(n){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('scr-'+n).classList.add('on');closeSheet();if(n==='album')renderAlbum();if(n==='world')renderWorld();if(n==='region')renderRegion();if(n==='home')renderHome()}
+function show(n){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('scr-'+n).classList.add('on');closeSheet();if(n!=='home'&&n!=='outside'&&fxTimer){cancelAnimationFrame(fxTimer);fxTimer=null}if(n==='album')renderAlbum();if(n==='world')renderWorld();if(n==='region')renderRegion();if(n==='home')renderHome()}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 function narr(t){$('narr').textContent=t}
 function clockStr(){const h=S.hour;const seg=h<5?'深夜':h<8?'清晨':h<12?'上午':h<14?'中午':h<18?'下午':h<21?'傍晚':'夜里';return seg+' '+(h%12||12)+':00'}
@@ -346,7 +346,11 @@ let AC=null,master=null,soundOn=false,musicTimer=null,ambNodes=[];
 const SCALES={qinghai:[220,261.6,329.6,392,440,523.3],temple:[196,246.9,293.7,392,493.9],jiangnan:[293.7,349.2,392,440,587.3]};
 function audioInit(){
  AC=new (window.AudioContext||window.webkitAudioContext)();
+}
+function ensureMaster(){
+ if(master)return;
  master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+ makeDelay();
 }
 let delaySend=null;
 function makeDelay(){
@@ -427,11 +431,13 @@ function toggleSound(){
  if(AC.state==='suspended')AC.resume();
  soundOn=!soundOn;
  $('sound-ic').textContent=soundOn?'🔊':'🔇';
- if(soundOn){if(!delaySend)makeDelay();startAmbience(PLACES[S.place].weather);musicLoop();toast('🎵 音乐与环境声已开')}
- else{stopAmbience();clearTimeout(musicTimer)}
+ if(soundOn){ensureMaster();startAmbience(PLACES[S.place].weather);musicLoop();toast('🎵 音乐与环境声已开')}
+ else{stopAmbience();clearTimeout(musicTimer);
+  // 断开旧 master: 已排进队列的 pad/pluck 全部静音, 不用等它播完; 下次开声重建
+  if(master){const m=master;master=null;delaySend=null;m.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>{try{m.disconnect()}catch(e){}},250)}}
 }
 function sfx(kind){
- if(!soundOn||!AC)return;
+ if(!soundOn||!AC||!master)return;
  if(kind==='coffee'){const src=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
   f.type='bandpass';f.frequency.value=900;g.gain.setValueAtTime(.06,AC.currentTime);
   g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.1);
@@ -441,7 +447,11 @@ function sfx(kind){
  if(kind==='travel'){[330,392,494].forEach((f,i)=>setTimeout(()=>pluck(f,.09,2),i*260))}
 }
 
-window.addEventListener('resize',()=>renderHome());
+window.addEventListener('resize',()=>{
+ // 手机地址栏收起/旋转都会触发 resize: 只重画当前画面, 别把下车界面的雨雪粒子掐掉
+ if($('scr-outside').classList.contains('on'))startFx(PLACES[S.place].weather,'out-fx');
+ else if($('scr-home').classList.contains('on'))renderHome();
+});
 renderHome();
 narr(PLACES[S.place].arrive);
 </script>
