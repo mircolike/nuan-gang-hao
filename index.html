@@ -15,18 +15,27 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 #scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #scene-home{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:cover}
 #fx{position:absolute;inset:0;pointer-events:none}
-#dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
+#dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:3}
+#daylight{position:absolute;inset:0;pointer-events:none;transition:opacity 2s;z-index:2;opacity:0;
+ background:linear-gradient(180deg,rgba(190,220,255,.34),rgba(255,240,200,.20) 55%,rgba(255,225,170,.10));
+ mix-blend-mode:screen}
 #topbar{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
 #place-name{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;text-shadow:0 1px 6px #000}
 #place-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
 #clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
 #clock small{display:block;color:#bfae8c;font-size:11px;margin-top:2px}
 #narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:118px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.65;backdrop-filter:blur(4px);z-index:5;min-height:52px}
-#actions{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:7px;background:linear-gradient(transparent,rgba(5,8,16,.8) 40%);z-index:5}
+#actions{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(7,1fr);gap:7px;background:linear-gradient(transparent,rgba(5,8,16,.8) 40%);z-index:5}
 .act{background:rgba(32,26,18,.85);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:9px 0 7px;font-size:13px;text-align:center;cursor:pointer}
 .act span{display:block;font-size:19px;margin-bottom:2px}
 .act:active{background:rgba(84,62,32,.9)}
-.act.hot{border-color:#e8b34b;box-shadow:0 0 10px rgba(232,179,75,.45)}
+.act.flash{border-color:#e8b34b;box-shadow:0 0 12px rgba(232,179,75,.7);background:rgba(84,62,32,.95)}
+#out-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#out-fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+#topbar2{position:absolute;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
+#out-name{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;text-shadow:0 1px 6px #000}
+#out-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
+#out-narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:86px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.65;backdrop-filter:blur(4px);z-index:5}
 /* map screens */
 .map-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100dvh)*0.5627));max-height:100%;aspect-ratio:780/1386;background-size:100% 100%;background-position:center;background-color:#e6d7b8}
 #world-pins,#region-pins{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100dvh)*0.5627));max-height:100%;aspect-ratio:780/1386;pointer-events:none;z-index:4}
@@ -78,7 +87,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
     <img id="scene-bg" alt="">
     <img id="scene-home" src="assets/home.webp" alt="">
     <canvas id="fx"></canvas>
-    <div id="dim"></div>
+    <div id="dim"></div><div id="daylight"></div>
     <div id="topbar">
       <div><div id="place-name">青海湖</div><div id="place-sub">星空之下，湖水如镜</div></div>
       <div id="clock"><span id="clock-t">夜里 9:00</span><small id="clock-d">旅程第 1 天</small></div>
@@ -89,9 +98,18 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
       <div class="act" data-a="coffee"><span>☕</span>咖啡</div>
       <div class="act" data-a="read"><span>📖</span>读书</div>
       <div class="act" data-a="sleep"><span>🌙</span>睡觉</div>
+      <div class="act" data-a="walk"><span>🚶</span>下车</div>
       <div class="act" data-a="album"><span>🎐</span>纪念册</div>
       <div class="act" data-a="map"><span>🗺️</span>出发</div>
     </div>
+  </div>
+  <!-- OUTSIDE -->
+  <div class="screen" id="scr-outside">
+    <img id="out-bg" alt="">
+    <canvas id="out-fx"></canvas>
+    <div id="topbar2"><div><div id="out-name"></div><div id="out-sub"></div></div></div>
+    <div id="out-narr"></div>
+    <button class="back-btn" data-nav="home">← 回车上</button>
   </div>
   <!-- WORLD MAP -->
   <div class="screen" id="scr-world">
@@ -150,6 +168,10 @@ const REGIONS=[
  {id:'islands',name:'海洋诸岛',icon:'🏝️',x:64,y:60,open:false,lock:'需要船载模块'},
  {id:'beyond',name:'冰墙之外',icon:'🧊',x:50,y:77,open:false,lock:'需要船载模块 + 飞行配件'}
 ];
+const WALK_TEXT={
+ qinghai:['你沿着湖边慢慢走，草叶上全是露水，银河倒映在脚边的浅滩里。','湖风有点凉，你把外套拉链拉到顶。远处有夜鸟叫了一声，又静下来。','你蹲下来摸了摸湖水，凉得清醒。回头看暖港号，车窗透着暖黄的光，像一盏停在湖边的灯。'],
+ temple:['你踩着雪往寺门走，脚印一串，石灯笼的光把雪照得暖黄。','雪落在肩上，你站在松树下听了会儿，什么声音都没有，只有雪落的声音。','寺猫从墙头跳下来，陪你走了一小段，又钻回柴房去了。'],
+ jiangnan:['你撑着伞沿河走，石板路被雨打得发亮，红灯笼的倒影在水里晃。','桥上站了一会儿，雨丝斜斜地飘，茶馆的评弹声隔水传来，听不真切，反而更好听。','乌篷船从桥洞下慢慢划出来，船家戴着斗笠，朝你点了点头。']};
 const ACT_TEXT={
  cook:['灶台的火苗舔着锅底，香气慢慢充满小小的车厢。','你给自己做了顿热乎的，窗外再冷，胃里是暖的。','锅里咕嘟咕嘟冒着泡，你靠在台边，看窗外的景色下饭。'],
  coffee:['咖啡的香气和暖气混在一起，你捧着杯子，什么也不想。','热咖啡下肚，整个人松弛下来。窗外的世界再大，此刻也只是一幅画。'],
@@ -166,22 +188,24 @@ function clockStr(){const h=S.hour;const seg=h<5?'深夜':h<8?'清晨':h<12?'上
 function renderHome(){
  const p=PLACES[S.place];
  $('scene-bg').src=p.img;
+ const dayF=(S.hour>=7&&S.hour<18)?1:(S.hour===6||S.hour===18)?.55:(S.hour===19||S.hour===5)?.25:0;
+ $('daylight').style.opacity=dayF;
+ $('scene-bg').style.filter=`brightness(${1+dayF*.55}) saturate(${1+dayF*.15})`;
+ $('scene-home').style.filter=`brightness(${1+dayF*.16})`;
  $('place-name').textContent=p.name;$('place-sub').textContent=p.sub;
  $('clock-t').textContent=clockStr();$('clock-d').textContent='旅程第 '+S.day+' 天';
  startFx(p.weather);
- const step=S.step[S.place]||0;
- document.querySelectorAll('.act').forEach(b=>{
-  const need=!S.done[S.place]&&p.event.steps[step]&&p.event.steps[step].need===b.dataset.a;
-  b.classList.toggle('hot',!!need);
- });
+
 }
 function advance(hours){S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}save()}
 let busy=false;
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  if(busy)return;
+ b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),450);
  const a=b.dataset.a;
  if(a==='map'){show('world');return}
  if(a==='album'){show('album');return}
+ if(a==='walk'){advance(1);renderOutside();show('outside');return}
  const p=PLACES[S.place],step=S.step[S.place]||0;
  if(a==='sleep'){
    busy=true;$('dim').style.opacity=.92;
@@ -205,6 +229,16 @@ function doAction(a){
    const arr=ACT_TEXT[a];narr(arr[Math.floor(Math.random()*arr.length)]);
  }
  save();renderHome();
+}
+function renderOutside(){
+ const p=PLACES[S.place];
+ $('out-bg').src=p.img;
+ const dayF=(S.hour>=7&&S.hour<18)?1:(S.hour===6||S.hour===18)?.55:(S.hour===19||S.hour===5)?.25:0;
+ $('out-bg').style.filter=`brightness(${1+dayF*.55}) saturate(${1+dayF*.15})`;
+ $('out-name').textContent=p.name;$('out-sub').textContent=p.sub+' · 下车散步';
+ const arr=WALK_TEXT[S.place];
+ $('out-narr').textContent=arr[Math.floor(Math.random()*arr.length)];
+ startFx(p.weather,'out-fx');
 }
 /* maps */
 function pinHTML(x,y,icon,label,sub,cls,onclick){
@@ -255,8 +289,8 @@ function renderAlbum(){
 }
 /* weather fx */
 let fxTimer=null;
-function startFx(kind){
- const c=$('fx'),ctx=c.getContext('2d');
+function startFx(kind,cid){
+ const c=$(cid||'fx'),ctx=c.getContext('2d');
  c.width=c.offsetWidth;c.height=c.offsetHeight;
  if(fxTimer)cancelAnimationFrame(fxTimer);
  if(kind==='clear'){ctx.clearRect(0,0,c.width,c.height);return}
