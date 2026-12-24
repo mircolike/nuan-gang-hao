@@ -17,7 +17,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
  background:radial-gradient(ellipse at 50% 30%,#3a4148 0%,#23282e 45%,#101216 100%);color:#c9cfd6}
 #scene-ph .big{font-size:54px;display:block;margin-bottom:14px}
 #scene-ph p{font-size:14px;line-height:1.8;color:#9aa3ad}
-#fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:3}
 #daylight{position:absolute;inset:0;pointer-events:none;transition:opacity 2s;z-index:2;opacity:0;
  background:linear-gradient(180deg,rgba(190,220,255,.34),rgba(255,240,200,.20) 55%,rgba(255,225,170,.10));
@@ -42,7 +42,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
  background:radial-gradient(ellipse at 50% 32%,#39424e 0%,#20262f 50%,#0e1116 100%);color:#c9cfd6}
 #out-ph .big{font-size:54px;display:block;margin-bottom:14px}
 #out-ph p{font-size:14px;line-height:1.8;color:#9aa3ad}
-#out-fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+#out-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #celestial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #topbar2{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
 #out-clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
@@ -131,6 +131,16 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 .panel .nums{display:flex;gap:8px;margin-bottom:6px}
 .panel .nums div{flex:1;background:rgba(255,248,234,.07);border:1px solid rgba(216,190,140,.3);border-radius:12px;padding:9px 2px;font-size:12px;color:#d8c9a3}
 .panel .nums b{display:block;font-size:17px;color:#ffd98a;margin-bottom:2px}
+/* 用餐仪式: 餐桌场景 + 圆盘菜品 + 分段文案 */
+.dine-scene{position:relative;height:300px;border-radius:16px;overflow:hidden;margin-bottom:14px;background:#241a12}
+.dine-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dine-plate-wrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:176px;height:176px;border-radius:50%;
+ background:radial-gradient(circle,#fdf6e3 58%,#e8dcc0 74%,#c9b489 100%);
+ box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 0 6px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dine-plate{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dine-emoji{font-size:76px;line-height:1}
+.dine-stage{min-height:76px;font-size:14.5px;line-height:1.8;color:#f0e3c2;text-align:left;margin-bottom:6px}
+.dine-dots{text-align:center;letter-spacing:6px;color:#e8b34b;font-size:12px;margin-bottom:10px}
 #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%) translateY(-8px);background:rgba(12,16,28,.94);border:1px solid rgba(232,179,75,.6);color:#ffe9bb;padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:40;opacity:0;pointer-events:none;transition:.4s;text-align:center;max-width:88%;line-height:1.6}
 #toast.on{opacity:1;transform:translateX(-50%)}
 #travel{position:absolute;inset:0;z-index:30;background:#05080f;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:30px}
@@ -250,11 +260,16 @@ const PLACES={
    {need:'read',text:'夜里收音机自己响了：一段循环广播，报着几十年前的时刻表，中间夹着电流声。源头在镇子深处的信号塔。'},
    {need:'explore',node:'station',text:'废弃车站的候车室里，旧时刻表还钉在墙上，最后一班车的时间被人用红笔圈了起来。广播里报的，正是这一班。'},
    {need:'sleep',text:'你睡了一夜。清晨醒来，广播停了——信号塔顶的红灯熄了，绿雾好像也淡了一点。车门边放着一台旧收音机，不知道是谁留下的，或者，它自己走过来的。'}],
-   souvenir:{icon:'📻',name:'旧收音机',desc:'灰烬镇信号塔广播停播后出现在车门边的旧收音机，偶尔还会自己响一声。'}}}
+   souvenir:{icon:'📻',name:'旧收音机',desc:'灰烬镇信号塔广播停播后出现在车门边的旧收音机，偶尔还会自己响一声。'}}},
+ chengang:{name:'尘港镇',sub:'边陲小镇，补给与维修',img:'assets/chen-gang-town.webp',imgDay:'assets/chen-gang-town-day.webp',icon:'🏜️',x:9,y:39,weather:'clear',
+  env:{label:'温和',rate:20},exercise:'镇外晨跑',gather:['豆腐','牛肉','米'],supply:'town',
+  desc:'荒原边缘的边陲小镇：土坯圆顶房挨着太阳能板和天线，停机坪上泊着几辆改装悬浮车，杂货铺的霓虹招牌在风沙里闪。镇子不大，但燃料、食材和维修都有——是这片荒原的补给港。',
+  arrive:'暖港号在镇口的停机坪缓缓落下，扬起一圈尘土。杂货铺老板娘探出头招手：「又是被荒原赶回来的？进来，燃料和热饭都有。」引擎开始冷却。'}
 };
 /* 行驶燃料(基础值, 引擎升级 -15%/级) 与时长 */
-const DIST={qinghai:{temple:18,jiangnan:30,huijin:38},temple:{qinghai:18,jiangnan:34,huijin:26},
- jiangnan:{qinghai:30,temple:34,huijin:40},huijin:{qinghai:38,temple:26,jiangnan:40}};
+const DIST={qinghai:{temple:18,jiangnan:30,huijin:38,chengang:32},temple:{qinghai:18,jiangnan:34,huijin:26,chengang:24},
+ jiangnan:{qinghai:30,temple:34,huijin:40,chengang:44},huijin:{qinghai:38,temple:26,jiangnan:40,chengang:14},
+ chengang:{qinghai:32,temple:24,jiangnan:44,huijin:14}};
 /* 子场景节点图: main=下车主场景, links 带方向; gate=体能门槛;
    loot: 探索产出(ing 食材池 / beans 咖啡豆概率 / parts 零件概率, 首次探索保底) */
 const SUB={
@@ -294,23 +309,40 @@ const SUB={
    links:[{dir:'↓ 回车站',to:'station'},{dir:'前进 ↑',to:'tower'}],loot:{ing:['罐头'],beans:.5,parts:.9}},
   tower:{name:'信号塔',icon:'🗼',img:null,sub:'前进 · 体能 50',gate:50,
    desc:'信号塔的铁梯锈得发红，爬到顶层，整个灰烬镇和荒原都在脚下。塔顶的设备间里有保存完好的零件和咖啡豆。',
-   links:[{dir:'↓ 回诊所',to:'clinic'}],loot:{ing:['罐头'],beans:.8,parts:1}}}
+   links:[{dir:'↓ 回诊所',to:'clinic'}],loot:{ing:['罐头'],beans:.8,parts:1}}},
+ chengang:{main:{name:'尘港镇停机坪',links:[]}}
 };
 const RECIPES=[
  {id:'buttertea',name:'酥油茶',icon:'🍵',cost:{'酥油':1,'青稞':1},kcal:320,mood:8,full:25,protein:false,
-  desc:'酥油在热茶里化开，青稞的香气浮上来。第一口有点咸，第二口就暖到胃里了——高原的夜里，这就是最好的东西。'},
+  desc:'酥油在热茶里化开，青稞的香气浮上来。第一口有点咸，第二口就暖到胃里了——高原的夜里，这就是最好的东西。',
+  stages:['酥油茶端上桌，热气裹着奶香和青稞的香气，先暖了手，再暖了鼻子。','第一口有点咸，你眯起眼睛；第二口，暖意顺着喉咙一路落到胃里，整个人都松了。','慢慢喝完最后一口，窗外银河正亮。这一碗，是高原的夜里最实在的安慰。']},
  {id:'yaksoup',name:'牦牛肉汤',icon:'🍲',cost:{'牦牛肉':2,'青稞':1},kcal:680,mood:12,full:55,protein:true,
-  desc:'牦牛肉炖得酥烂，汤面浮着一层金黄的油花，青稞吸饱了肉汤。窗外是星空，碗里是人间。'},
+  desc:'牦牛肉炖得酥烂，汤面浮着一层金黄的油花，青稞吸饱了肉汤。窗外是星空，碗里是人间。',
+  stages:['牦牛肉汤一上桌，香气就占满了小小的车厢，汤面浮着金黄的油花，看着就饿。','牛肉炖得酥烂，筷子一夹就散；青稞吸饱了肉汤，每一粒都鲜得扎实。','连汤带肉吃得干干净净，额头微微冒汗。窗外是星空，碗里是人间——这话今晚一点不夸张。']},
  {id:'gingertea',name:'姜茶',icon:'🫖',cost:{'姜':1},kcal:90,mood:7,full:10,protein:false,
-  desc:'姜片在热水里舒展开，辣意顺着喉咙一路暖下去。雪夜里喝这个，手指都重新有了知觉。'},
+  desc:'姜片在热水里舒展开，辣意顺着喉咙一路暖下去。雪夜里喝这个，手指都重新有了知觉。',
+  stages:['姜茶冒着细细的热气，姜片在杯底舒展开，辣意还没入口，先冲了鼻子。','一口下去，辣和暖一起顺着喉咙往下走，冻僵的手指慢慢有了知觉。','喝完把杯子捂在手心里。雪夜再冷，也冷不过这一杯姜茶护着的人。']},
  {id:'mushnoodle',name:'山菌面',icon:'🍜',cost:{'山菌':2,'糍粑':1},kcal:560,mood:11,full:50,protein:true,
-  desc:'山菌的鲜味全进了汤里，糍粑切成条当面，糯而有嚼劲。寺猫在车外闻着味，叫了一声。'},
+  desc:'山菌的鲜味全进了汤里，糍粑切成条当面，糯而有嚼劲。寺猫在车外闻着味，叫了一声。',
+  stages:['山菌面端上来，菌子的鲜香扑鼻，糍粑条糯糯地卧在汤里。','山菌滑嫩，汤头鲜得眉毛都要掉下来；糍粑条有嚼劲，越嚼越香。','吃到见底，寺猫在车外叫了一声，像是在抗议没它的份。你决定明天给它留一口。']},
  {id:'watershield',name:'莼菜羹',icon:'🥣',cost:{'莼菜':2},kcal:180,mood:10,full:20,protein:false,
-  desc:'莼菜滑溜溜的，羹汤清亮，带着河水的清气。雨声里慢慢喝，像把江南的春天含在嘴里。'},
+  desc:'莼菜滑溜溜的，羹汤清亮，带着河水的清气。雨声里慢慢喝，像把江南的春天含在嘴里。',
+  stages:['莼菜羹清清亮亮一碗，莼菜裹着晶莹的胶质，在羹汤里轻轻晃。','滑溜溜地入口，带着河水的清气，鲜而不腻，胃一下子就舒服了。','雨声里慢慢喝完，像把江南的春天含在嘴里，又轻轻咽了下去。']},
  {id:'fishcongee',name:'河鲜粥',icon:'🍤',cost:{'河鲜':2,'春笋':1},kcal:620,mood:12,full:55,protein:true,
-  desc:'河鲜的鲜、春笋的脆，都熬进了绵密的粥里。对岸的评弹正唱到妙处，这一碗粥配得上。'},
+  desc:'河鲜的鲜、春笋的脆，都熬进了绵密的粥里。对岸的评弹正唱到妙处，这一碗粥配得上。',
+  stages:['河鲜粥熬得绵密，米香里透着河鲜的鲜，春笋丁脆生生地点缀其间。','一勺下去，鲜、脆、糯全在嘴里；对岸的评弹正唱到妙处，粥都显得更香了。','整碗吃完，浑身暖洋洋的。这一碗粥，配得上今晚的雨和灯火。']},
  {id:'canned',name:'热罐头',icon:'🥫',cost:{'罐头':1},kcal:420,mood:2,full:40,protein:true,
-  desc:'旧世界的罐头加热后居然还不错，肉香扎实。生产日期就别看了，好吃就行。'}
+  desc:'旧世界的罐头加热后居然还不错，肉香扎实。生产日期就别看了，好吃就行。',
+  stages:['热罐头打开，肉香倒是扎实，就是卖相停留在上个世纪。','味道意外地不差，咸香下饭——如果有饭的话。生产日期，决定不看了。','吃完把罐头压扁收好。旧世界的食物，陪新世界的人走一段路，也算圆满。']},
+ {id:'tofu',name:'凉拌豆腐',icon:'🧈',cost:{'豆腐':1},kcal:220,mood:5,full:22,protein:true,
+  desc:'白嫩的豆腐切成小块，浇一点酱汁，清清爽爽。',
+  stages:['凉拌豆腐端上桌，白生生一盘，清清爽爽，看着就……很健康。对，健康。','第一口，嗯，嫩。酱汁的咸鲜衬着豆香，细品之下，居然有点东西——大概吧。','吃完你郑重地点点头：清淡饮食，养生之道。这话说得自己都差点信了。']},
+ {id:'steakrice',name:'牛排饭',icon:'🥩',cost:{'牛肉':1,'米':1},kcal:780,mood:16,full:70,protein:true,
+  desc:'厚切牛排煎出焦香的边，铺在热气腾腾的米饭上，肉汁渗进饭里。',
+  stages:['牛排饭一上桌，焦香混着肉汁的香气直冲脑门，牛排的切面还泛着诱人的粉红。','第一口下去，外焦里嫩，肉汁在嘴里爆开，米饭吸饱了汁——这哪是车上吃的饭，这是餐厅的招牌菜。','最后一口饭刮得干干净净，你靠在椅背上长出一口气。人生值得，旅途值得，这一碗尤其值得。']},
+ {id:'seafood',name:'海鲜大餐',icon:'🦐',cost:{'海鲜':3},kcal:950,mood:22,full:85,protein:true,
+  desc:'大虾、贝类和鱼肉满满一盘，蒜香和海味一起蒸腾起来。',
+  stages:['海鲜大餐隆重登场：大虾红亮，贝壳张开，鱼肉雪白，蒜香混着海的味道，整张餐桌都在发光。','虾肉弹牙鲜甜，贝肉嫩得入口即化，鱼肉细腻无刺——每一口都是大海的馈赠，每一口都值得闭眼品味。','吃到扶墙，你举起水杯向窗外的夜色致意：敬远方，敬今晚，敬这顿无可挑剔的盛宴。这就是旅行的意义！']}
 ];
 const UPGRADES=[
  {id:'shield',name:'车体防护',icon:'🛡️',costs:[3,6,10],
@@ -320,7 +352,7 @@ const UPGRADES=[
  {id:'storage',name:'仓储',icon:'📦',costs:[2,5,8],
   desc:l=>`燃料上限 ${[100,140,180,240][l]}${l<3?' → '+[100,140,180,240][l+1]:''}，食材格 ${[12,18,26,36][l]}${l<3?' → '+[12,18,26,36][l+1]:''}，咖啡豆上限 ${[20,30,45,60][l]}${l<3?' → '+[20,30,45,60][l+1]:''}`},
  {id:'synth',name:'食物合成机',icon:'🍞',costs:[2,4,7],
-  desc:l=>`营养块耗燃料 ${[6,5,4,3][l]}${l<3?' → '+[6,5,4,3][l+1]:''}，热量 ${[450,520,600,700][l]}${l<3?' → '+[450,520,600,700][l+1]:''} 大卡${l<3?'':'，风味块带一点心情'}`}
+  desc:l=>`自动合成营养块：每 ${[8,7,6,5][l]} 小时一块${l<3?' → '+[8,7,6,5][l+1]+' 小时':''}，库存上限 ${[4,5,6,8][l]}${l<3?' → '+[4,5,6,8][l+1]:''}，耗燃料 ${[6,5,4,3][l]}，热量 ${[450,520,600,700][l]} 大卡${l<3?'':'，风味块带一点心情'}`}
 ];
 const REGIONS=[
  {id:'asia',name:'亚洲区',icon:'🏯',x:55,y:47,open:true},
@@ -333,6 +365,7 @@ const WALK_TEXT={
  qinghai:['你沿着湖边慢慢走，草叶上全是露水，银河倒映在脚边的浅滩里。','湖风有点凉，你把外套拉链拉到顶。远处有夜鸟叫了一声，又静下来。','你蹲下来摸了摸湖水，凉得清醒。回头看暖港号，车窗透着暖黄的光，像一盏停在湖边的灯。'],
  temple:['你踩着雪往寺门走，脚印一串，石灯笼的光把雪照得暖黄。','雪落在肩上，你站在松树下听了会儿，什么声音都没有，只有雪落的声音。','寺猫从墙头跳下来，陪你走了一小段，又钻回柴房去了。'],
  jiangnan:['你撑着伞沿河走，石板路被雨打得发亮，红灯笼的倒影在水里晃。','桥上站了一会儿，雨丝斜斜地飘，茶馆的评弹声隔水传来，听不真切，反而更好听。','乌篷船从桥洞下慢慢划出来，船家戴着斗笠，朝你点了点头。'],
+ chengang:['你在镇子的土路上慢慢走，太阳能板在屋顶上反着光，杂货铺的霓虹招牌嗡嗡作响。','停机坪上停着几辆改装车，机修工躺在车底哼歌，扳手敲在金属上叮叮当当。','镇口的风车慢悠悠转着，远处是灰烬镇方向的绿雾——在这里看，它只是一片安静的云。'],
  huijin:['你戴好面罩沿着街道走，绿雾在脚边流动，旧巴士的车窗里黑洞洞的。','风穿过空楼，发出呜呜的声音。回头看暖港号，车窗的暖光是这条街上唯一活着的东西。','辐射计数器轻轻响着。你不敢久留，但这座镇子安静得让人想多看一会儿。']};
 const ACT_TEXT={
  coffee:['咖啡的香气和暖气混在一起，你捧着杯子，什么也不想。','热咖啡下肚，整个人松弛下来。窗外的世界再大，此刻也只是一幅画。'],
@@ -357,6 +390,8 @@ if(S.fitness===undefined)S.fitness=40;
 if(S.bodyScore===undefined)S.bodyScore=0;
 S.today=S.today||{intake:0,exercise:0,protein:0};
 S.explore=S.explore||{};S.gather=S.gather||{};
+if(S.blocks===undefined)S.blocks=1; /* 营养块自动入库库存 */
+if(S.synthProg===undefined)S.synthProg=0;
 function save(){try{localStorage.setItem('nuanganghao',JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -368,7 +403,8 @@ const beanCap=()=>[20,30,45,60][S.up.storage];
 const cooldownHours=()=>[72,48,24,12][S.up.engine];
 const fuelFactor=()=>1-.15*S.up.engine;
 const synthDef=()=>({fuel:[6,5,4,3][S.up.synth],kcal:[450,520,600,700][S.up.synth],
- full:[40,45,50,55][S.up.synth],mood:S.up.synth>=3?3:0,name:S.up.synth>=3?'风味块':'营养块'});
+ full:[40,45,50,55][S.up.synth],mood:S.up.synth>=3?3:0,name:S.up.synth>=3?'风味块':'营养块',
+ interval:[8,7,6,5][S.up.synth],cap:[4,5,6,8][S.up.synth]});
 const invCount=()=>Object.values(S.inv).reduce((a,b)=>a+b,0);
 const protection=()=>S.endurance<=0;
 function bodyType(){
@@ -401,9 +437,24 @@ function bump(m,e,f){S.mood=clamp(S.mood+m,0,100);S.energy=clamp(S.energy+e,0,10
    所有耗时动作都走这里: 精力/饱腹消耗、环境耐受(按天折算)、
    取暖燃料、引擎冷却、保护模式惩罚。opts.travel=行驶中耐受回复。 */
 let warnedEnd=false;
+let evacuating=false;
 function advance(hours,opts){
  opts=opts||{};
  const p=PLACES[S.place];
+ /* 一楼全自动生产(停车期间): 燃料 +15/天; 营养块按合成机等级自动入库 */
+ if(!opts.travel){
+  S.fuel=Math.min(fuelCap(),S.fuel+15/24*hours);
+  const d=synthDef();
+  if(S.blocks>=d.cap)S.synthProg=0;
+  else if(!protection()){
+   S.synthProg+=hours;
+   while(S.synthProg>=d.interval&&S.blocks<d.cap){
+    if(S.fuel<d.fuel){S.synthProg=d.interval;break} /* 燃料不足暂停, 不累积 */
+    S.fuel-=d.fuel;S.blocks++;S.synthProg-=d.interval;
+   }
+   if(S.blocks>=d.cap)S.synthProg=0;
+  }
+ }
  S.energy=clamp(S.energy-hours*3,0,100);
  S.full=clamp(S.full-hours*4,0,100);
  const rate=opts.travel?20:p.env.rate;
@@ -417,14 +468,60 @@ function advance(hours,opts){
  S.cooldown=Math.max(0,S.cooldown-hours);
  S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}
  if(S.endurance>30)warnedEnd=false;
- else if(!warnedEnd&&p.env.rate<0){warnedEnd=true;
-  setTimeout(()=>toast(S.endurance<=0?'⚠️ 车体耐受归零，进入保护模式！暖气与合成停机，尽快离开。':'⚠️ 车体耐受只剩 '+Math.round(S.endurance)+'，留意停留时间。'),350)}
+ else if(!warnedEnd&&p.env.rate<0&&S.endurance>0){warnedEnd=true;
+  setTimeout(()=>toast('⚠️ 车体耐受只剩 '+Math.round(S.endurance)+'，留意停留时间——归零将被强制撤离到最近的补给点。'),350)}
  save();
+ checkEvac();
+}
+/* 耐受归零: 保护模式强制撤离到最近补给点(小镇/大城市), 无视冷却, 不困死 */
+function nearestSupply(){
+ let best=null,bd=1e9;
+ for(const id of Object.keys(PLACES)){
+  if(!PLACES[id].supply||id===S.place)continue;
+  const d=DIST[S.place][id];if(d<bd){bd=d;best=id}
+ }
+ return best;
+}
+function checkEvac(){
+ if(evacuating)return;
+ if(S.endurance>0||PLACES[S.place].env.rate>=0||PLACES[S.place].supply)return;
+ if(!nearestSupply())return;
+ evacuating=true;
+ setTimeout(forcedEvacuate,650);
+}
+function forcedEvacuate(){
+ if(busy){setTimeout(forcedEvacuate,800);return} /* 等当前动作收尾 */
+ const from=PLACES[S.place],destId=nearestSupply(),dest=PLACES[destId];
+ const cost=Math.ceil(DIST[S.place][destId]*fuelFactor());
+ const hrs=Math.max(3,Math.ceil(DIST[S.place][destId]/6));
+ const fuelPaid=Math.min(S.fuel,cost),short=cost-fuelPaid;
+ S.fuel-=fuelPaid;
+ let partsPaid=0,waived=0;
+ if(short>0){const need=Math.ceil(short/10);partsPaid=Math.min(S.parts,need);S.parts-=partsPaid;waived=need-partsPaid}
+ busy=true;closeSheet();
+ $('travel-txt').innerHTML='⚠️ 车体耐受归零，保护模式启动！<br>暖港号自动切断非必要系统，强制撤离'+from.name+
+  '，向最近的补给点「'+dest.name+'」驶去……'+
+  (short>0?'<br>燃料不足，差额以零件抵扣（零件 -'+partsPaid+(waived>0?'，其余 '+waived+' 个先欠着，镇上赊账':'')+'）。':'<br>撤离燃料 -'+fuelPaid+'。');
+ $('travel').classList.add('on');sfx('travel');
+ let w=0;const bar=$('travel-bar');bar.style.width='0';
+ const iv=setInterval(()=>{w+=4;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
+   $('travel').classList.remove('on');
+   advance(hrs,{travel:true});
+   S.place=destId;S.cooldown=cooldownHours();curNode='main';
+   S.endurance=Math.max(S.endurance,endCap()/2); /* 撤离后耐受恢复至少一半 */
+   Object.keys(S.gather).forEach(k=>{if(k.indexOf(destId+':')===0)delete S.gather[k]});
+   bump(-4,-8,-10);save();busy=false;evacuating=false;warnedEnd=false;
+   show('home');
+   narr('被迫撤离到'+dest.name+'。镇上的机修工帮你检查了车体，耐受恢复到 '+Math.round(S.endurance)+
+    '。'+(waived>0?'欠下的零件账记在了杂货铺的本子上，慢慢还。':'')+'先补给、维修，休整好了再出发——荒原还在那里，不急。');
+   toast('🏜️ 已强制撤离到'+dest.name+'（耐受恢复至 '+Math.round(S.endurance)+'）');
+   if(soundOn)startAmbience(dest.weather);
+ }},90);
 }
 /* ================= 事件推进 ================= */
 function eventStep(action,nodeId){
  const p=PLACES[S.place],step=S.step[S.place]||0;
- if(S.done[S.place]||!p.event.steps[step])return null;
+ if(!p.event||S.done[S.place]||!p.event.steps[step])return null;
  const st=p.event.steps[step];
  if(st.need!==action)return null;
  if(st.node&&st.node!==nodeId)return null;
@@ -551,7 +648,8 @@ function renderOutside(text){
   html+=`<div class="oact" onclick="exploreNode()"><span>🔍</span>探索·半天</div>`;
   html+=`<div class="oact" onclick="gatherNode()"><span>🧺</span>采集·2时</div>`;
  }
- html+=`<div class="oact" onclick="exerciseOut()"><span>🏃</span>${p.exercise}·1时</div>`;
+ if(!nd||nd.gym)html+=`<div class="oact" onclick="exerciseOut()"><span>🏃</span>${p.exercise}·1时</div>`;
+ if(!nd&&p.supply)html+=`<div class="oact" onclick="openShop()"><span>🛒</span>补给商店</div>`;
  html+=`<div class="oact" onclick="show('home')"><span>🚐</span>回车上</div>`;
  $('out-actions').innerHTML=html;
  startFx(p.weather,'out-fx');
@@ -569,7 +667,7 @@ function goNode(to){
  const nd=nodeDef();
  renderOutside(nd?nd.desc:WALK_TEXT[S.place][Math.floor(Math.random()*WALK_TEXT[S.place].length)]);
 }
-function harshExtra(n){if(PLACES[S.place].env.rate<0)S.endurance=clamp(S.endurance-n,0,endCap())}
+function harshExtra(n){if(PLACES[S.place].env.rate<0){S.endurance=clamp(S.endurance-n,0,endCap());checkEvac()}}
 function gainText(gains){
  const parts=Object.entries(gains).filter(([,v])=>v>0).map(([k,v])=>k+' +'+v);
  return parts.length?parts.join(' · '):'没找到什么有用的';
@@ -615,13 +713,51 @@ function gatherNode(){
   :'这里已经被你采得差不多了，什么也没找到。换个地方，或者等下次再来。');
 }
 function exerciseOut(){
- if(busy)return;busy=true;
+ if(busy)return;
+ const nd=nodeDef();
+ if(nd&&!nd.gym){toast('🏃 子场景里不运动——回主场景再活动身体。');return}
+ busy=true;
  const p=PLACES[S.place];
  advance(1);harshExtra(2);
  bump(4,-10,-6);S.today.exercise+=280;
  save();busy=false;
  renderOutside('你'+p.exercise+'了一个小时，汗透了衣服，整个人却轻快起来。运动量 +280 大卡（今日累计 '+S.today.exercise+'）。'+
   (p.env.rate<0?'（'+p.env.label+'环境里运动，车体耐受额外 -2）':''));
+}
+/* ================= 补给商店(小镇/大城市) ================= */
+const SHOP_ING=['豆腐','牛肉','米','海鲜','姜','糍粑','青稞'];
+function openShop(){
+ const p=PLACES[S.place];
+ if(!p.supply)return;
+ const ingRows=SHOP_ING.map(n=>`<div class="recipe${S.parts<1||invCount()>=slotCap()?' off':''}" ${S.parts<1||invCount()>=slotCap()?'':`onclick="buyShop('ing','${n}')"`}>
+   <div class="ic">🥬</div><div><h3>${n} ×1</h3><p>🔩 1 零件 · 背包里有 ${S.inv[n]||0}</p></div></div>`).join('');
+ openSheet(`<h2>🛒 ${p.name} · 补给商店</h2>
+  <p class="desc">老板娘擦着柜台：「燃料、食材、维修都有，拿零件换。咖啡豆？那玩意儿荒原上比金子还难找，本店没有。」</p>
+  <p class="meta">🔩 零件 ${S.parts} · ⛽ 燃料 ${Math.floor(S.fuel)}/${fuelCap()} · 🛡️ 耐受 ${Math.round(S.endurance)}/${endCap()} · 🎒 食材 ${invCount()}/${slotCap()} 格</p>
+  <button class="btn" onclick="buyShop('fuel')" ${S.parts<1||S.fuel>=fuelCap()?'disabled':''}>⛽ 燃料 +20（🔩 1 零件）${S.fuel>=fuelCap()?' · 已满':''}</button>
+  <button class="btn" onclick="buyShop('repair')" ${S.parts<2||S.endurance>=endCap()?'disabled':''}>🛠️ 维修车体，耐受回满（🔩 2 零件）${S.endurance>=endCap()?' · 已满':''}</button>
+  <div style="height:12px"></div>${ingRows}
+  <button class="btn ghost" onclick="closeSheet()">逛完了</button>`);
+}
+function buyShop(kind,item){
+ const p=PLACES[S.place];if(!p.supply||busy)return;
+ if(kind==='fuel'){
+  if(S.parts<1){toast('🔩 零件不够（需要 1，现有 '+S.parts+'）');return}
+  if(S.fuel>=fuelCap()){toast('⛽ 燃料已经满了');return}
+  S.parts-=1;const g=addFuel(20);save();sfx('cook');
+  toast('⛽ 燃料 +'+Math.round(g)+'（现有 '+Math.floor(S.fuel)+'）');
+ }else if(kind==='repair'){
+  if(S.parts<2){toast('🔩 零件不够（需要 2，现有 '+S.parts+'）');return}
+  if(S.endurance>=endCap()){toast('🛡️ 车体耐受已经满了');return}
+  S.parts-=2;S.endurance=endCap();save();sfx('travel');
+  toast('🛠️ 维修完成，车体耐受回满 '+endCap());
+ }else if(kind==='ing'){
+  if(S.parts<1){toast('🔩 零件不够（需要 1，现有 '+S.parts+'）');return}
+  if(invCount()>=slotCap()){toast('🎒 食材背包满了（'+slotCap()+' 格），先吃掉一些');return}
+  S.parts-=1;addInv(item,1);save();sfx('cook');
+  toast('🥬 '+item+' +1（背包 '+invCount()+'/'+slotCap()+' 格）');
+ }
+ openShop(); /* 刷新商店数字 */
 }
 /* ================= 车内动作 ================= */
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
@@ -703,18 +839,42 @@ function openRecipes(){
    <p>${r.kcal} 大卡 · 心情 +${r.mood} · 饱腹 +${r.full}${r.protein?' · 蛋白质':''}<br>
    <span class="${lacks.length?'lack':''}">食材：${costTxt}${lacks.length?' — 不够，去子场景采集':''}</span></p></div></div>`;
  }).join('');
+ const d=synthDef();
+ const blockRow=`<div class="recipe${S.blocks<1?' off':''}" ${S.blocks<1?'':`onclick="eatBlock()"`}>
+   <div class="ic">🍞</div><div><h3>${d.name}（库存 ${S.blocks}/${d.cap}）</h3>
+   <p>${d.kcal} 大卡 · 心情 ${d.mood>0?'+'+d.mood:'+0'} · 饱腹 +${d.full}<br>
+   <span class="${S.blocks<1?'lack':''}">${S.blocks<1?'库存为 0，合成机自动生产中（每 '+d.interval+' 小时一块）':'一楼合成机自动出库，点这里直接吃'}</span></p></div></div>`;
  openSheet(`<h2>🍳 食谱</h2><p class="desc">用当地食材煮出来的菜才涨心情。煮饭+吃饭约 2 小时。食材背包 ${invCount()}/${slotCap()} 格。</p>
-  <div style="height:12px"></div>${rows}
-  <p class="meta">没有食材时，可以去房车一楼用合成机做营养块（只饱腹，不涨心情）。</p>
+  <div style="height:12px"></div>${blockRow}${rows}
+  <p class="meta">营养块由一楼合成机自动生产入库（每 ${d.interval} 小时一块，上限 ${d.cap} 块），只饱腹，不涨心情。食材不够时去子场景采集，或到补给点用零件兑换。</p>
   <button class="btn ghost" onclick="closeSheet()">先不煮了</button>`);
 }
-function eatOverlay(icon,name,desc,kcal,mood,full){
- $('eat-panel').innerHTML=`<div class="food-ph"><span class="food-ic">${icon}</span><div class="ph-note">食物图待生成</div></div>
-  <h2>${name}</h2><p class="desc">${desc}</p>
-  <div class="nums"><div><b>${kcal}</b>大卡</div><div><b>${mood>0?'+':''}${mood}</b>心情</div><div><b>+${full}</b>饱腹</div></div>
-  <button class="btn" onclick="closeEat()">吃饱了</button>`;
+let eatState=null;
+function eatOverlay(dish){
+ /* dish: {id,name,icon,kcal,mood,full,stages[]} 餐桌场景+圆盘+分段文案 */
+ eatState={dish,stage:0};
+ renderEatStage();
  $('eat').classList.add('on');
 }
+function renderEatStage(){
+ const{dish,stage}=eatState,last=stage>=dish.stages.length-1;
+ const dots=dish.stages.map((_,i)=>i<=stage?'●':'○').join('');
+ $('eat-panel').innerHTML=`
+  <div class="dine-scene">
+   <img class="dine-bg" src="assets/dining-table.webp" alt="" onerror="this.style.display='none'">
+   <div class="dine-plate-wrap">
+    <span class="dine-emoji">${dish.icon}</span>
+    <img class="dine-plate" src="assets/food-${dish.id}.webp" alt="" style="position:absolute;inset:0" onerror="this.remove()">
+   </div>
+  </div>
+  <h2>${dish.name}</h2>
+  <p class="dine-stage">${dish.stages[stage]}</p>
+  <div class="dine-dots">${dots}</div>
+  ${last?`<div class="nums"><div><b>${dish.kcal}</b>大卡</div><div><b>${dish.mood>0?'+':''}${dish.mood}</b>心情</div><div><b>+${dish.full}</b>饱腹</div></div>
+  <button class="btn" onclick="closeEat()">吃饱了</button>`
+  :`<button class="btn" onclick="nextEatStage()">${stage===0?'开动':'慢慢吃，下一口'}</button>`}`;
+}
+function nextEatStage(){if(!eatState)return;eatState.stage++;sfx('cook');renderEatStage()}
 function closeEat(){$('eat').classList.remove('on');renderHome()}
 function cookRecipe(id){
  if(busy)return;
@@ -729,31 +889,24 @@ function cookRecipe(id){
  const ev=eventStep('cook');save();busy=false;sfx('cook');
  narr(ev||'你煮了'+r.name+'，香气充满小小的车厢。');
  renderHome();
- eatOverlay(r.icon,r.name,r.desc,r.kcal,r.mood+bonus,r.full);
+ eatOverlay({id:r.id,name:r.name,icon:r.icon,kcal:r.kcal,mood:r.mood+bonus,full:r.full,stages:r.stages});
 }
-function synthBlock(){
+function eatBlock(){
  if(busy)return;
  const d=synthDef();
- if(protection()){toast('⚠️ 保护模式下合成机停机，先离开恶劣环境。');return}
- if(S.fuel<d.fuel){toast('⛽ 燃料不够合成（需要 '+d.fuel+'），先慢充。');return}
- busy=true;S.fuel-=d.fuel;
- advance(1);bump(d.mood,-2,d.full);
+ if(S.blocks<1){toast('🍞 营养块库存为 0，合成机正在自动生产（每 '+d.interval+' 小时一块）。');return}
+ busy=true;closeSheet();S.blocks-=1;
+ advance(.5);bump(d.mood,-1,d.full);
  S.today.intake+=d.kcal;save();busy=false;sfx('cook');
- narr('合成机嗡嗡响了一阵，吐出一块'+d.name+'。');
- eatOverlay('🍞',d.name,S.up.synth>=3?
-  '风味块带了一点说不清的甜香，口感还是橡皮擦，但至少不让人难过了。':
-  '灰白色的方块，温热，口感像没味道的橡皮擦。能填饱肚子，仅此而已——心情是食材煮出来的菜才给的。',
-  d.kcal,d.mood,d.full);
- if($('scr-rv').classList.contains('on'))renderRV();
-}
-function slowCharge(){
- if(busy)return;
- if(S.fuel>=fuelCap()){toast('⛽ 燃料已经满了');return}
- busy=true;advance(6);const g=addFuel(20);save();busy=false;
- toast('🔋 慢充 6 小时，燃料 +'+Math.round(g)+'（现有 '+Math.floor(S.fuel)+'）');
- if($('scr-rv').classList.contains('on'))renderRV();
- else if($('scr-region').classList.contains('on')){/* 留在地图, 刷新提示 */}
- else renderHome();
+ narr('你从一楼的出库口取出一块'+d.name+'，库存还剩 '+S.blocks+' 块。');
+ renderHome();
+ eatOverlay({id:'block',name:d.name,icon:'🍞',kcal:d.kcal,mood:d.mood,full:d.full,stages:
+  S.up.synth>=3?['风味块摆在盘子中央，带一点说不清的甜香，卖相……还是个方块。',
+   '口感依然像橡皮擦，但那点甜香让它没那么难以下咽了。合成机尽力了。',
+   '吃完，饱了。心情居然还行——科技的进步，有时候就是这么一点点。']
+  :['营养块摆在盘子中央，灰白色，方方正正，温热。没有香气，没有卖相。',
+   '咬下去，口感像没味道的橡皮擦。咀嚼，吞咽，再咬一口。纯粹的进食，没有别的。',
+   '吃完了，肚子是饱的。仅此而已——心情是食材煮出来的菜才给的，这块不负责。']});
 }
 /* ================= 房车页 ================= */
 function setFloor(f){rvFloor=f;renderRV()}
@@ -774,9 +927,10 @@ function renderRV(){
     <p><b style="color:#ffd98a">一楼动力舱 · 整图待生成</b><br>引擎核心 + 食物合成机 + 仓储<br>整图生成后替换这里，不拼贴零件图</p></div>
    <div class="kv"><span>🔧 引擎状态</span><b>${S.cooldown>0?'冷却中，还剩 '+fmtCooldown(S.cooldown):'已就绪，可以出发'}</b></div>
    <div class="kv"><span>🛡️ 车体耐受（${p.env.label}）</span><b>${Math.round(S.endurance)} / ${endCap()}${protection()?' · 保护模式':''}</b></div>
-   <div class="kv"><span>🍞 合成机</span><b>${d.name}：耗燃料 ${d.fuel} · ${d.kcal} 大卡 · 心情 ${d.mood>0?'+'+d.mood:'+0'}</b></div>
-   <button class="btn" onclick="synthBlock()" ${protection()||S.fuel<d.fuel?'disabled':''}>${protection()?'保护模式 · 合成机停机':'合成一块'+d.name+'（燃料 -'+d.fuel+'，约 1 小时）'}</button>
-   <button class="btn ghost" onclick="slowCharge()" ${S.fuel>=fuelCap()?'disabled':''}>🔋 燃料慢充（6 小时，+20）</button>`;
+   <div class="kv"><span>🍞 合成机（全自动）</span><b>${d.name}库存 ${S.blocks}/${d.cap} 块</b></div>
+   <div class="kv"><span>⚙️ 生产状态</span><b>${protection()?'保护模式停机':S.blocks>=d.cap?'库存已满，暂停生产':S.fuel<d.fuel&&S.synthProg>=d.interval?'燃料不足，暂停（等燃料自动生产）':'生产中，每 '+d.interval+' 小时一块（耗燃料 '+d.fuel+'）'}</b></div>
+   <div class="kv"><span>⛽ 燃料自动生产</span><b>停车期间 +15/天（现有 ${Math.floor(S.fuel)}/${fuelCap()}）</b></div>
+   <p class="desc" style="font-size:13px;line-height:1.7;color:#bfae8c;margin-top:8px">一楼全自动运转，不用手动操作。营养块在「煮饭」界面直接吃；燃料不够时等自动生产，或去补给点用零件兑换。</p>`;
  }
  const ups=UPGRADES.map(u=>{
   const l=S.up[u.id],maxed=l>=3,cost=maxed?null:u.costs[l];
@@ -826,7 +980,7 @@ function regionTap(id){
 function renderRegion(){
  $('region-bg').src='assets/asia-map.webp';
  $('region-pins').innerHTML=Object.entries(PLACES).map(([id,p])=>{
-  const st=S.place===id?'🚐 在这里':S.done[id]?'✓ 事件完成':(S.step[id]>0?'事件进行中':'');
+  const st=S.place===id?'🚐 在这里':p.supply?'🛒 补给点':S.done[id]?'✓ 事件完成':(S.step[id]>0?'事件进行中':'');
   return pinHTML(p.x,p.y,p.icon,p.name,st,S.place===id?'here':'',`placeTap('${id}')`);
  }).join('');
 }
@@ -834,12 +988,13 @@ function travelCost(id){return Math.ceil(DIST[S.place][id]*fuelFactor())}
 function travelHours(id){return Math.max(3,Math.ceil(DIST[S.place][id]/6))}
 function placeTap(id){
  const p=PLACES[id],here=S.place===id;
- const ev=S.done[id]?'✓ 事件已完成，纪念品在纪念册里':`事件「${p.event.title}」进度 ${S.step[id]||0}/${p.event.steps.length}`;
+ const ev=!p.event?'🛒 补给点：燃料、食材、维修（零件兑换），无事件':S.done[id]?'✓ 事件已完成，纪念品在纪念册里':`事件「${p.event.title}」进度 ${S.step[id]||0}/${p.event.steps.length}`;
  if(here){
   openSheet(`<h2>${p.icon} ${p.name}</h2><p class="desc">${p.desc}</p>
    <div class="meta">环境：${p.env.label}（耐受 ${p.env.rate>0?'+':''}${p.env.rate}/天）· 当前耐受 ${Math.round(S.endurance)}/${endCap()}<br>
    引擎：${S.cooldown>0?'冷却中，还剩 '+fmtCooldown(S.cooldown):'已就绪'}<br>${ev}</div>
    <button class="btn" disabled>暖港号就在这里</button>
+   ${p.supply?'<button class="btn" onclick="openShop()">🛒 打开补给商店</button>':''}
    <button class="btn ghost" onclick="closeSheet()">知道了</button>`);
   return;
  }
@@ -858,28 +1013,22 @@ function placeTap(id){
   <button class="btn" onclick="travelTo('${id}')" ${coolBlock||fuelBlock?'disabled':''}>${
    coolBlock?'🔧 引擎冷却中（还剩 '+fmtCooldown(S.cooldown)+'）':
    fuelBlock?'⛽ 燃料不够（需要 '+cost+'）':'出发去'+p.name}</button>
-  ${coolBlock?`<button class="btn danger" onclick="travelTo('${id}',true)">🚨 紧急强行启动（额外燃料 -15 · 零件 -${Math.min(2,S.parts)} · 耐受 -10）</button>`:''}
-  ${fuelBlock?`<button class="btn ghost" onclick="slowCharge();placeTap('${id}')">🔋 原地慢充燃料（6 小时，+20）</button>`:''}
+  ${fuelBlock?'<div class="meta">⛽ 燃料不足：停车期间燃料自动生产 +15/天，等一等就够；也可以先去最近的补给点用零件兑换。</div>':''}
   <button class="btn ghost" onclick="closeSheet()">再看看</button>`);
 }
-function travelTo(id,emergency){
+function travelTo(id){
  if(busy||id===S.place)return;
  const cost=travelCost(id),hrs=travelHours(id);
- if(S.cooldown>0&&!emergency){toast('🔧 引擎还在冷却（还剩 '+fmtCooldown(S.cooldown)+'）');return}
- let fuelNeed=cost+(emergency?15:0);
- if(S.fuel<fuelNeed){
-  if(!(emergency&&protection()&&S.fuel>=cost)){toast('⛽ 燃料不够（需要 '+fuelNeed+'，现有 '+Math.floor(S.fuel)+'），先慢充。');return}
-  fuelNeed=S.fuel; /* 保护模式下紧急出发: 燃料有多少扣多少, 不困死 */
- }
+ if(S.cooldown>0){toast('🔧 引擎还在冷却（还剩 '+fmtCooldown(S.cooldown)+'）');return}
+ if(S.fuel<cost){toast('⛽ 燃料不够（需要 '+cost+'，现有 '+Math.floor(S.fuel)+'）。停车自动生产 +15/天，或去补给点兑换。');return}
  busy=true;closeSheet();
- S.fuel-=fuelNeed;
- if(emergency){S.parts-=Math.min(2,S.parts);S.endurance=clamp(S.endurance-10,0,endCap())}
+ S.fuel-=cost;
  advance(hrs,{travel:true});
  S.place=id;S.cooldown=cooldownHours();curNode='main';
  Object.keys(S.gather).forEach(k=>{if(k.indexOf(id+':')===0)delete S.gather[k]});
  bump(6,-6,-8);save();
  const p=PLACES[id];
- $('travel-txt').innerHTML=(emergency?'引擎被强行唤醒，发出不满的轰鸣——':'')+
+ $('travel-txt').innerHTML=
   `暖港号悬浮起来，向${p.name}驶去……<br>约 ${hrs} 小时后抵达，引擎将冷却 ${fmtCooldown(S.cooldown)}。`;
  $('travel').classList.add('on');sfx('travel');
  let w=0;const bar=$('travel-bar');bar.style.width='0';
@@ -892,11 +1041,11 @@ function travelTo(id,emergency){
 function openSheet(html){$('sheet').innerHTML=html;$('sheet').classList.add('on')}
 function closeSheet(){$('sheet').classList.remove('on')}
 function renderAlbum(){
- const items=Object.entries(PLACES).map(([id,p])=>{
+ const items=Object.entries(PLACES).filter(([,p])=>p.event).map(([id,p])=>{
   const got=S.souvenirs.includes(id);
   return `<div class="card ${got?'':'empty'}"><div class="ic">${got?p.event.souvenir.icon:'❔'}</div><div><h3>${got?p.event.souvenir.name:'尚未获得'}</h3><p>${got?p.event.souvenir.desc:'完成「'+p.name+'」的事件后获得。'}</p></div></div>`;
  }).join('');
- $('album').innerHTML=`<h1>纪念册</h1><div class="sub">每件纪念品，都是一段路。已收集 ${S.souvenirs.length}/${Object.keys(PLACES).length}</div>${items}
+ $('album').innerHTML=`<h1>纪念册</h1><div class="sub">每件纪念品，都是一段路。已收集 ${S.souvenirs.length}/${Object.values(PLACES).filter(p=>p.event).length}</div>${items}
  <div class="card empty"><div class="ic">🧊</div><div><h3>冰墙之外</h3><p>终极目标：穿过冰墙，去看看墙外的世界。</p></div></div>`;
 }
 /* ================= 天气粒子 ================= */
@@ -912,11 +1061,11 @@ function startFx(kind,cid){
  (function loop(){
   ctx.clearRect(0,0,c.width,c.height);
   if(kind==='rain'){ctx.strokeStyle='rgba(190,210,240,.45)';ctx.lineWidth=1;
-   ps.forEach(p=>{p.y+=p.v;p.x+=1.6;if(p.y>c.height){p.y=-14;p.x=Math.random()*c.width}
+   ps.forEach(p=>{p.y+=p.v;p.x+=1.6;if(p.y>c.height||p.x>c.width+4){p.y=-14;p.x=Math.random()*c.width}
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+13);ctx.stroke()});
   }else{ /* snow / ash(辐射灰烬, 灰绿色慢飘) */
    ctx.fillStyle=kind==='ash'?'rgba(170,200,160,.5)':'rgba(255,255,255,.85)';
-   ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.d+=.01)*.4;if(p.y>c.height){p.y=-4;p.x=Math.random()*c.width}
+   ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.d+=.01)*.4;if(p.y>c.height||p.x<-6||p.x>c.width+6){p.y=-4;p.x=Math.random()*c.width}
     ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()});
   }
   fxTimer=requestAnimationFrame(loop);
@@ -983,7 +1132,8 @@ function stopAmbience(){ambNodes.forEach(n=>{try{n.stop()}catch(e){}});ambNodes=
 const PROG={qinghai:[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]],
  temple:[[196,246.9,293.7],[146.8,196,246.9],[164.8,220,261.6],[130.8,164.8,196]],
  jiangnan:[[293.7,349.2,440],[261.6,329.6,392],[220,261.6,329.6],[246.9,293.7,392]],
- huijin:[[110,130.8,164.8],[98,146.8,196],[87.3,130.8,174.6],[110,164.8,220]]};
+ huijin:[[110,130.8,164.8],[98,146.8,196],[87.3,130.8,174.6],[110,164.8,220]],
+ chengang:[[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6],[196,293.7,392]]};
 let chordIdx=0;
 function musicLoop(){
  if(!soundOn)return;
@@ -1030,7 +1180,8 @@ renderHome();
 narr(PLACES[S.place].arrive);
 /* 验收钩子: 供本地自动化测试读取状态/驱动逻辑, 不影响游玩 */
 window.__game={get S(){return S},advance,travelTo,cookRecipe,drinkCoffee,sleepNow,
- buyUpgrade,synthBlock,slowCharge,exploreNode,gatherNode,exerciseOut,goNode,
+ buyUpgrade,eatBlock,openShop,buyShop,checkEvac,nearestSupply,nextEatStage,
+ exploreNode,gatherNode,exerciseOut,goNode,renderOutside,
  show,placeTap,openRecipes,renderRV,setFloor,bodyType,stayDays,travelCost,
  setNode:n=>{curNode=n},getNode:()=>curNode,save};
 </script>
