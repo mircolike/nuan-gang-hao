@@ -27,11 +27,13 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 #place-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
 #clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
 #clock small{display:block;color:#bfae8c;font-size:11px;margin-top:2px}
-#status{position:absolute;left:14px;right:14px;bottom:242px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}
-#status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:3px 9px;font-size:11px;color:#f0e3c2;white-space:nowrap}
+#home-bottom,#out-bottom{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#home-bottom>* ,#out-bottom>*{pointer-events:auto}
+#status{margin:0 14px;display:flex;gap:6px;flex-wrap:wrap}
+#status span,#out-status span{cursor:pointer;background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:3px 9px;font-size:11px;color:#f0e3c2;white-space:nowrap}
 #status span.warn{border-color:#e26a5a;color:#ffb3a3}
-#narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:148px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;backdrop-filter:blur(4px);z-index:5;height:86px;overflow-y:auto}
-#actions{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:linear-gradient(transparent,rgba(5,8,16,.85) 35%);z-index:5}
+#narr{color:#f3e9d2;margin:0 14px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;backdrop-filter:blur(4px);z-index:5;height:86px;overflow-y:auto}
+#actions{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:linear-gradient(transparent,rgba(5,8,16,.85) 35%);z-index:5}
 .act{background:rgba(32,26,18,.85);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:7px 0 6px;font-size:12px;text-align:center;cursor:pointer;min-height:52px}
 .act span{display:block;font-size:18px;margin-bottom:1px}
 .act:active{background:rgba(84,62,32,.9)}
@@ -47,13 +49,13 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 #topbar2{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
 #out-clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
 #out-clock small{display:block;color:#bfae8c;font-size:11px;margin-top:2px}
-#out-status{position:absolute;left:14px;right:14px;bottom:224px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}
+#out-status{margin:0 14px;display:flex;gap:6px;flex-wrap:wrap}
 #out-status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:3px 9px;font-size:11px;color:#f0e3c2;white-space:nowrap}
 #out-status span.warn{border-color:#e26a5a;color:#ffb3a3}
 #out-name{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;text-shadow:0 1px 6px #000}
 #out-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
-#out-narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:136px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;backdrop-filter:blur(4px);z-index:5;height:80px;overflow-y:auto}
-#out-actions{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;background:linear-gradient(transparent,rgba(5,8,16,.85) 35%);z-index:5}
+#out-narr{color:#f3e9d2;margin:0 14px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;backdrop-filter:blur(4px);z-index:5;height:80px;overflow-y:auto}
+#out-actions{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;background:linear-gradient(transparent,rgba(5,8,16,.85) 35%);z-index:5}
 .oact{flex:1 1 21%;background:rgba(32,26,18,.88);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:8px 2px 7px;font-size:12px;text-align:center;cursor:pointer;min-height:52px}
 .oact span{display:block;font-size:18px;margin-bottom:1px}
 .oact:active{background:rgba(84,62,32,.95)}
@@ -165,7 +167,8 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
       <div><div id="place-name">青海湖</div><div id="place-sub">星空之下，湖水如镜</div></div>
       <div id="clock"><span id="clock-t">夜里 9:00</span><small id="clock-d">旅程第 1 天</small></div>
     </div>
-    <div id="status"><span id="st-mood"></span><span id="st-energy"></span><span id="st-full"></span><span id="st-fuel"></span><span id="st-end"></span><span id="st-cool" style="display:none"></span></div>
+    <div id="home-bottom">
+    <div id="status"><span id="st-mood" onclick="chipInfo('mood')"></span><span id="st-energy" onclick="chipInfo('energy')"></span><span id="st-full" onclick="chipInfo('full')"></span><span id="st-fuel" onclick="chipInfo('fuel')"></span><span id="st-end" onclick="chipInfo('end')"></span><span id="st-cool" style="display:none" onclick="chipInfo('cool')"></span></div>
     <div id="narr">暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。</div>
     <div id="actions">
       <div class="act" data-a="cook"><span>🍳</span>煮饭</div>
@@ -178,6 +181,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
       <div class="act" data-a="map"><span>🗺️</span>出发</div>
       <div class="act" data-a="sound"><span id="sound-ic">🔇</span>声音</div>
     </div>
+    </div>
   </div>
   <!-- OUTSIDE / SUB-SCENES -->
   <div class="screen" id="scr-outside">
@@ -186,9 +190,11 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
     <canvas id="celestial"></canvas>
     <canvas id="out-fx"></canvas>
     <div id="topbar2"><div><div id="out-name"></div><div id="out-sub"></div></div><div id="out-clock"></div></div>
-    <div id="out-status"><span id="ost-mood"></span><span id="ost-energy"></span><span id="ost-full"></span><span id="ost-fuel"></span><span id="ost-end"></span></div>
+    <div id="out-bottom">
+    <div id="out-status"><span id="ost-mood" onclick="chipInfo('mood')"></span><span id="ost-energy" onclick="chipInfo('energy')"></span><span id="ost-full" onclick="chipInfo('full')"></span><span id="ost-fuel" onclick="chipInfo('fuel')"></span><span id="ost-end" onclick="chipInfo('end')"></span></div>
     <div id="out-narr"></div>
     <div id="out-actions"></div>
+    </div>
   </div>
   <!-- WORLD MAP -->
   <div class="screen" id="scr-world">
@@ -284,30 +290,30 @@ const SUB={
   gate:{name:'古寺山门',icon:'⛩️',img:'assets/temple-gate.webp',sub:'前进 · 山门',
    desc:'雪落在山门的瓦上，石灯笼亮着，台阶上有一串小小的猫爪印，通向半开的木门和门里的暖光。',
    links:[{dir:'↓ 回雪坡',to:'main'},{dir:'前进 ↑',to:'courtyard'}],loot:{ing:['姜','糍粑'],beans:.3,parts:.3}},
-  courtyard:{name:'寺院庭院',icon:'🏯',img:null,sub:'前进 · 庭院',
+  courtyard:{name:'寺院庭院',icon:'🏯',img:'assets/temple-courtyard.webp',sub:'前进 · 庭院',
    desc:'庭院里积雪没过脚踝，老松下堆着柴火和晾晒的山菌，寺猫蹲在廊下看你。',
    links:[{dir:'↓ 回山门',to:'gate'},{dir:'前进 ↑',to:'cave'}],loot:{ing:['山菌','姜','糍粑'],beans:.35,parts:.4}},
-  cave:{name:'后山洞窟',icon:'🕳️',img:null,sub:'前进 · 体能 50',gate:50,
+  cave:{name:'后山洞窟',icon:'🕳️',img:'assets/temple-cave.webp',sub:'前进 · 体能 50',gate:50,
    desc:'后山的洞窟口结着冰凌，里面有前人留下的石灶和壁画，洞壁渗出的水在石臼里积成一汪清泉。',
    links:[{dir:'↓ 回庭院',to:'courtyard'}],loot:{ing:['山菌'],beans:.5,parts:.7}}},
  jiangnan:{main:{name:'河边石岸',links:[{dir:'← 左',to:'bridge'},{dir:'右 →',to:'teahouse'},{dir:'前进 ↑',to:'lane'}]},
   bridge:{name:'石桥',icon:'🌉',img:'assets/jiangnan-bridge.webp',sub:'左 · 石桥',
    desc:'石拱桥跨过河道，红灯笼的倒影在雨纹里碎成一片，桥洞下泊着乌篷船，船舱里有渔民留下的河鲜。',
    links:[{dir:'→ 回河边',to:'main'}],loot:{ing:['河鲜','春笋'],beans:.25,parts:.3}},
-  teahouse:{name:'茶馆',icon:'🍵',img:null,sub:'右 · 茶馆',
+  teahouse:{name:'茶馆',icon:'🍵',img:'assets/jiangnan-teahouse.webp',sub:'右 · 茶馆',
    desc:'茶馆的木窗透着暖光，评弹声隔着雨幕飘出来。老板娘说，听曲的客人可以带走些莼菜和茶点。',
    links:[{dir:'← 回河边',to:'main'}],loot:{ing:['莼菜','春笋'],beans:.55,parts:.25}},
-  lane:{name:'水巷深处',icon:'🏮',img:null,sub:'前进 · 水巷',
+  lane:{name:'水巷深处',icon:'🏮',img:'assets/jiangnan-lane.webp',sub:'前进 · 水巷',
    desc:'水巷越走越窄，两岸的灯火在水里连成一条光带，巷子尽头有座小小的土地庙，香火居然还没断。',
    links:[{dir:'↓ 回河边',to:'main'}],loot:{ing:['莼菜','河鲜'],beans:.4,parts:.5}}},
  huijin:{main:{name:'灰烬镇口',links:[{dir:'前进 ↑',to:'station'}]},
-  station:{name:'废弃车站',icon:'🚉',img:null,sub:'前进 · 车站',
+  station:{name:'废弃车站',icon:'🚉',img:'assets/huijin-station.webp',sub:'前进 · 车站',
    desc:'候车室的长椅上积着灰，旧时刻表钉在墙上，售票窗口后堆着没开封的罐头和一台拆了一半的机器。',
    links:[{dir:'↓ 回镇口',to:'main'},{dir:'前进 ↑',to:'clinic'}],loot:{ing:['罐头'],beans:.6,parts:.8}},
-  clinic:{name:'地下诊所',icon:'🏥',img:null,sub:'前进 · 诊所',
+  clinic:{name:'地下诊所',icon:'🏥',img:'assets/huijin-clinic.webp',sub:'前进 · 诊所',
    desc:'地下诊所的门虚掩着，药柜倒了一半，角落里有整箱的应急罐头和过滤芯——都是能用的东西。',
    links:[{dir:'↓ 回车站',to:'station'},{dir:'前进 ↑',to:'tower'}],loot:{ing:['罐头'],beans:.5,parts:.9}},
-  tower:{name:'信号塔',icon:'🗼',img:null,sub:'前进 · 体能 50',gate:50,
+  tower:{name:'信号塔',icon:'🗼',img:'assets/huijin-tower.webp',sub:'前进 · 体能 50',gate:50,
    desc:'信号塔的铁梯锈得发红，爬到顶层，整个灰烬镇和荒原都在脚下。塔顶的设备间里有保存完好的零件和咖啡豆。',
    links:[{dir:'↓ 回诊所',to:'clinic'}],loot:{ing:['罐头'],beans:.8,parts:1}}},
  chengang:{main:{name:'尘港镇停机坪',links:[]}}
@@ -555,6 +561,19 @@ function lightLevel(p){
  if(w==='rain') return{day:day*.30,out:1+day*.22,sat:1-day*.12,inn:1+day*.03,tint:''};
  if(w==='ash')  return{day:day*.22,out:.92+day*.3,sat:.72,inn:1+day*.02,tint:' hue-rotate(16deg)'}; /* 辐射绿雾 */
  return{day:day*.45,out:1.06+day*.45,sat:1+day*.05,inn:1+day*.05,tint:''}; // snow
+}
+
+function chipInfo(k){
+ const p=PLACES[S.place];
+ const info={
+  mood:['😊 心情 '+Math.round(S.mood)+'/100','煮好吃的、喝咖啡、读书、探索和完成事件都会涨心情；饿着、困着、车体保护模式时会慢慢掉。心情不设惩罚，就是这一路过得开不开心的记录。'],
+  energy:['⚡ 精力 '+Math.round(S.energy)+'/100','睡觉恢复（睡满 7 小时回满），咖啡也能提神；探索、采集、运动和熬夜会消耗。精力低了就回车上睡一觉。'],
+  full:['🍚 饱腹 '+Math.round(S.full)+'/100','吃饭补充，营养块也行；随时间慢慢消耗，睡一觉也会饿。饿坏了心情会掉，记得按时吃饭。'],
+  fuel:['⛽ 燃料 '+Math.floor(S.fuel)+'/'+fuelCap(),'行驶、极寒取暖、合成营养块都要用。停车时一楼自动生产 +15/天；不够时去补给点用零件兑换（+20/零件）。'],
+  end:['🛡️ 车体耐受 '+Math.round(S.endurance)+'/'+endCap(),'当前环境：'+p.env.name+'。温和环境慢慢恢复，极寒/辐射等恶劣环境持续消耗，归零会被强制撤离到最近的补给点。升级防护可提高上限，补给点可维修回满。'],
+  cool:['🔧 引擎冷却 '+(S.cooldown>0?'还剩 '+fmtCooldown(S.cooldown):'已完成'),'抵达新地点后引擎要冷却，冷却结束才能再次出发（3 天起步，升级引擎可缩短）。冷却期间正好住下来探索、煮饭、休息。']
+ }[k];if(!info)return;
+ openSheet(`<h2>${info[0]}</h2><p class="desc" style="line-height:1.8">${info[1]}</p><button class="btn ghost" onclick="closeSheet()">知道了</button>`);
 }
 function statusChips(prefix){
  const moodTxt=S.mood>=80?'心情很好':S.mood>=60?'心情不错':S.mood>=40?'心情平平':'有点低落';
@@ -843,7 +862,10 @@ function openRecipes(){
    <div class="ic">🍞</div><div><h3>${d.name}（库存 ${S.blocks}/${d.cap}）</h3>
    <p>${d.kcal} 大卡 · 心情 ${d.mood>0?'+'+d.mood:'+0'} · 饱腹 +${d.full}<br>
    <span class="${S.blocks<1?'lack':''}">${S.blocks<1?'库存为 0，合成机自动生产中（每 '+d.interval+' 小时一块）':'一楼合成机自动出库，点这里直接吃'}</span></p></div></div>`;
- openSheet(`<h2>🍳 食谱</h2><p class="desc">用当地食材煮出来的菜才涨心情。煮饭+吃饭约 2 小时。食材背包 ${invCount()}/${slotCap()} 格。</p>
+ const net=S.today.intake-(1600+S.today.exercise);
+ openSheet(`<h2>🍳 厨房 · 食谱</h2>
+  <div class="nums"><div><b>${S.today.intake}</b>今日摄入大卡</div><div><b>${S.today.exercise}</b>今日运动大卡</div><div><b>${net>0?'+':''}${net}</b>净值（基础1600）</div></div>
+  <p class="desc">用当地食材煮出来的菜才涨心情。煮饭+吃饭约 2 小时。食材背包 ${invCount()}/${slotCap()} 格。${S.today.exercise>=300?(S.today.protein>=1?'今天运动和蛋白质都够了，体能会涨。':'今天运动够了，再吃一道蛋白质的菜体能涨得更快。'):'今天运动还差 '+(300-S.today.exercise)+' 大卡到 300，下车探索/运动都能补。'}</p>
   <div style="height:12px"></div>${blockRow}${rows}
   <p class="meta">营养块由一楼合成机自动生产入库（每 ${d.interval} 小时一块，上限 ${d.cap} 块），只饱腹，不涨心情。食材不够时去子场景采集，或到补给点用零件兑换。</p>
   <button class="btn ghost" onclick="closeSheet()">先不煮了</button>`);
@@ -922,8 +944,8 @@ function renderRV(){
    <div class="kv"><span>体能（探索门槛的钥匙）</span><b>${Math.round(S.fitness)} / 100</b></div>
    <div class="kv"><span>心情 / 精力 / 饱腹</span><b>${Math.round(S.mood)} / ${Math.round(S.energy)} / ${Math.round(S.full)}</b></div>`;
  }else{
-  floorHtml=`<div class="floor-ph"><span class="big">⚙️</span>
-    <p><b style="color:#ffd98a">一楼动力舱 · 整图待生成</b><br>引擎核心 + 食物合成机 + 仓储<br>整图生成后替换这里，不拼贴零件图</p></div>
+  floorHtml=`<img class="floor-img" src="assets/rv-floor1.webp" alt="">
+   <p class="desc" style="font-size:13.5px;line-height:1.7;color:#e2d5b8">一楼动力舱：引擎核心在左，食物合成机和仓储在右。机器们自己运转，你只管上楼睡觉。</p>
    <div class="kv"><span>🔧 引擎状态</span><b>${S.cooldown>0?'冷却中，还剩 '+fmtCooldown(S.cooldown):'已就绪，可以出发'}</b></div>
    <div class="kv"><span>🛡️ 车体耐受（${p.env.label}）</span><b>${Math.round(S.endurance)} / ${endCap()}${protection()?' · 保护模式':''}</b></div>
    <div class="kv"><span>🍞 合成机（全自动）</span><b>${d.name}库存 ${S.blocks}/${d.cap} 块</b></div>
