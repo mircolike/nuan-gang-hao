@@ -105,7 +105,24 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 .floor-tabs{display:flex;gap:8px;margin-bottom:14px}
 .floor-tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(216,190,140,.5);background:rgba(32,26,18,.7);color:#e8dcc0;font-size:14px;cursor:pointer}
 .floor-tabs button.on{background:linear-gradient(180deg,#c98f2e,#a8741f);color:#fff8ea;font-weight:600}
-.floor-img{width:100%;border-radius:16px;display:block;margin-bottom:12px}
+.floor-img{width:100%;height:17dvh;object-fit:cover;object-position:center 32%;border-radius:16px;display:block;margin-bottom:8px}
+#rv{padding:12px 14px 64px}
+#rv h1{font-size:22px;margin-bottom:2px}
+#rv .sub{font-size:12.5px;margin-bottom:10px}
+#rv .desc{font-size:12.5px!important;line-height:1.55!important}
+#rv .sec-t{margin:11px 0 6px;font-size:14px}
+#rv .kv{padding:4.5px 2px;font-size:13px}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#rv .up-row{padding:8px 10px;margin-bottom:6px;gap:9px}
+#rv .up-row .ic{width:36px;height:36px;font-size:21px;border-radius:10px}
+#rv .up-row h3{font-size:13.5px}
+#rv .up-row p{font-size:11.5px;line-height:1.45}
+#rv .up-btn{padding:8px 10px;font-size:12.5px}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#rv .up-grid .up-row{flex-direction:column;align-items:stretch;margin-bottom:0;gap:5px}
+#rv .up-grid .up-btn{width:100%}
+#travel{background-size:cover;background-position:center}
+#travel p{text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .floor-ph{border:1.5px dashed rgba(216,190,140,.55);border-radius:16px;padding:26px 18px;text-align:center;margin-bottom:12px;
  background:radial-gradient(ellipse at 50% 30%,#2c3138,#171b21 75%);color:#c9cfd6}
 .floor-ph .big{font-size:44px;display:block;margin-bottom:10px}
@@ -507,6 +524,7 @@ function forcedEvacuate(){
  $('travel-txt').innerHTML='⚠️ 车体耐受归零，保护模式启动！<br>暖港号自动切断非必要系统，强制撤离'+from.name+
   '，向最近的补给点「'+dest.name+'」驶去……'+
   (short>0?'<br>燃料不足，差额以零件抵扣（零件 -'+partsPaid+(waived>0?'，其余 '+waived+' 个先欠着，镇上赊账':'')+'）。':'<br>撤离燃料 -'+fuelPaid+'。');
+ $('travel').style.backgroundImage=`linear-gradient(rgba(5,8,15,.45),rgba(5,8,15,.72)),url(${sceneImg(PLACES[dest])})`;
  $('travel').classList.add('on');sfx('travel');
  let w=0;const bar=$('travel-bar');bar.style.width='0';
  const iv=setInterval(()=>{w+=4;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
@@ -596,6 +614,7 @@ function renderHome(){
  $('daylight').style.opacity=(isDaytime()&&p.imgDay)?L.day*.35:L.day;
  $('scene-bg').style.filter=(isDaytime()&&p.imgDay)?`brightness(1.02) saturate(1.02)${L.tint}`:`brightness(${L.out}) saturate(${L.sat})${L.tint}`;
  $('scene-home').style.filter=`brightness(${L.inn})`;
+ const _hs=isDaytime()?'assets/home-day.webp':'assets/home-night.webp';if(!$('scene-home').src.endsWith(_hs))$('scene-home').src=_hs;
  $('place-name').textContent=p.name;
  $('place-sub').textContent=p.sub+' · '+p.env.label;
  $('clock-t').textContent=clockStr();
@@ -782,7 +801,7 @@ document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  if(busy)return;
  b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),450);
  const a=b.dataset.a;
- if(a==='map'){show('world');return}
+ if(a==='map'){show('region');return}
  if(a==='album'){show('album');return}
  if(a==='rv'){show('rv');return}
  if(a==='sound'){toggleSound();return}
@@ -937,21 +956,21 @@ function renderRV(){
   Object.entries(S.inv).map(([k,v])=>k+'×'+v).join(' · '):'（空，去子场景采集）';
  let floorHtml='';
  if(rvFloor===2){
-  floorHtml=`<img class="floor-img" src="assets/home.webp" alt="">
-   <p class="desc" style="font-size:13.5px;line-height:1.7;color:#e2d5b8">二楼是生活舱：床、灶台、书桌和那扇看遍世界的大窗。以后整体升级时，整层换一张更豪华的图。</p>
-   <div class="sec-t">🧍 身体</div>
+  floorHtml=`<img class="floor-img" src="${isDaytime()?'assets/home-day.webp':'assets/home-night.webp'}" alt="">
+   <p class="desc" style="font-size:13.5px;line-height:1.7;color:#e2d5b8">二楼生活舱：床、灶台、书桌，和看遍世界的大窗。</p>
+   <div class="kv-grid" style="margin-top:4px">
    <div class="kv"><span>体型</span><b>${bodyType()}</b></div>
-   <div class="kv"><span>体能（探索门槛的钥匙）</span><b>${Math.round(S.fitness)} / 100</b></div>
-   <div class="kv"><span>心情 / 精力 / 饱腹</span><b>${Math.round(S.mood)} / ${Math.round(S.energy)} / ${Math.round(S.full)}</b></div>`;
+   <div class="kv"><span>体能</span><b>${Math.round(S.fitness)} / 100</b></div>
+   <div class="kv"><span>心情 / 精力 / 饱腹</span><b>${Math.round(S.mood)} / ${Math.round(S.energy)} / ${Math.round(S.full)}</b></div></div>`;
  }else{
   floorHtml=`<img class="floor-img" src="assets/rv-floor1.webp" alt="">
-   <p class="desc" style="font-size:13.5px;line-height:1.7;color:#e2d5b8">一楼动力舱：引擎核心在左，食物合成机和仓储在右。机器们自己运转，你只管上楼睡觉。</p>
-   <div class="kv"><span>🔧 引擎状态</span><b>${S.cooldown>0?'冷却中，还剩 '+fmtCooldown(S.cooldown):'已就绪，可以出发'}</b></div>
-   <div class="kv"><span>🛡️ 车体耐受（${p.env.label}）</span><b>${Math.round(S.endurance)} / ${endCap()}${protection()?' · 保护模式':''}</b></div>
-   <div class="kv"><span>🍞 合成机（全自动）</span><b>${d.name}库存 ${S.blocks}/${d.cap} 块</b></div>
-   <div class="kv"><span>⚙️ 生产状态</span><b>${protection()?'保护模式停机':S.blocks>=d.cap?'库存已满，暂停生产':S.fuel<d.fuel&&S.synthProg>=d.interval?'燃料不足，暂停（等燃料自动生产）':'生产中，每 '+d.interval+' 小时一块（耗燃料 '+d.fuel+'）'}</b></div>
-   <div class="kv"><span>⛽ 燃料自动生产</span><b>停车期间 +15/天（现有 ${Math.floor(S.fuel)}/${fuelCap()}）</b></div>
-   <p class="desc" style="font-size:13px;line-height:1.7;color:#bfae8c;margin-top:8px">一楼全自动运转，不用手动操作。营养块在「煮饭」界面直接吃；燃料不够时等自动生产，或去补给点用零件兑换。</p>`;
+   <div class="kv-grid" style="margin-top:4px">
+   <div class="kv"><span>🔧 引擎</span><b>${S.cooldown>0?'冷却 '+fmtCooldown(S.cooldown):'已就绪'}</b></div>
+   <div class="kv"><span>🛡️ 耐受（${p.env.label}）</span><b>${Math.round(S.endurance)}/${endCap()}${protection()?' · 保护':''}</b></div>
+   <div class="kv"><span>🍞 ${d.name}</span><b>库存 ${S.blocks}/${d.cap} 块</b></div>
+   <div class="kv"><span>⛽ 燃料生产</span><b>停车 +15/天</b></div></div>
+   <div class="kv"><span>⚙️ 生产状态</span><b>${protection()?'保护模式停机':S.blocks>=d.cap?'库存已满，暂停':S.fuel<d.fuel&&S.synthProg>=d.interval?'燃料不足，暂停':'生产中，每 '+d.interval+' 小时一块（耗燃料 '+d.fuel+'）'}</b></div>
+   <p class="desc" style="color:#bfae8c;margin-top:6px">全自动运转，营养块在「煮饭」界面直接吃。</p>`;
  }
  const ups=UPGRADES.map(u=>{
   const l=S.up[u.id],maxed=l>=3,cost=maxed?null:u.costs[l];
@@ -965,12 +984,13 @@ function renderRV(){
    <button class="${rvFloor===1?'on':''}" onclick="setFloor(1)">⚙️ 一楼 · 动力舱</button>
   </div>
   ${floorHtml}
-  <div class="sec-t">🎒 资源</div>
+  <div class="kv-grid">
   <div class="kv"><span>⛽ 燃料</span><b>${Math.floor(S.fuel)} / ${fuelCap()}</b></div>
-  <div class="kv"><span>☕ 咖啡豆（只从事件/探索得）</span><b>${S.beans} / ${beanCap()}</b></div>
-  <div class="kv"><span>🔩 零件（升级/维修）</span><b>${S.parts}</b></div>
-  <div class="kv"><span>🥬 食材 ${invCount()}/${slotCap()} 格</span><b style="text-align:right;max-width:62%">${invTxt}</b></div>
-  <div class="sec-t">⬆️ 房车升级</div>${ups}`;
+  <div class="kv"><span>☕ 咖啡豆</span><b>${S.beans} / ${beanCap()}</b></div>
+  <div class="kv"><span>🔩 零件</span><b>${S.parts}</b></div>
+  <div class="kv"><span>🥬 食材格</span><b>${invCount()}/${slotCap()}</b></div></div>
+  <div class="kv"><span>食材</span><b style="text-align:right;max-width:75%">${invTxt}</b></div>
+  <div class="sec-t">⬆️ 房车升级</div><div class="up-grid">${ups}</div>`;
 }
 function buyUpgrade(id){
  if(busy)return;
@@ -1051,6 +1071,7 @@ function travelTo(id){
  const p=PLACES[id];
  $('travel-txt').innerHTML=
   `暖港号悬浮起来，向${p.name}驶去……<br>约 ${hrs} 小时后抵达，引擎将冷却 ${fmtCooldown(S.cooldown)}。`;
+ $('travel').style.backgroundImage=`linear-gradient(rgba(5,8,15,.45),rgba(5,8,15,.72)),url(${sceneImg(p)})`;
  $('travel').classList.add('on');sfx('travel');
  let w=0;const bar=$('travel-bar');bar.style.width='0';
  const iv=setInterval(()=>{w+=5;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
