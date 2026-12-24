@@ -6,7 +6,6 @@
 <title>暖港号</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-
 body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
 #app{position:relative;width:100vw;height:100dvh;max-width:520px;margin:0 auto;overflow:hidden;background:#0b1220}
 .screen{position:absolute;inset:0;display:none}
@@ -14,7 +13,11 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 /* home scene */
 #scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #scene-home{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:cover}
-#fx{position:absolute;inset:0;pointer-events:none}
+#scene-ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;
+ background:radial-gradient(ellipse at 50% 30%,#3a4148 0%,#23282e 45%,#101216 100%);color:#c9cfd6}
+#scene-ph .big{font-size:54px;display:block;margin-bottom:14px}
+#scene-ph p{font-size:14px;line-height:1.8;color:#9aa3ad}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:2}
 #dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:3}
 #daylight{position:absolute;inset:0;pointer-events:none;transition:opacity 2s;z-index:2;opacity:0;
  background:linear-gradient(180deg,rgba(190,220,255,.34),rgba(255,240,200,.20) 55%,rgba(255,225,170,.10));
@@ -24,23 +27,37 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 #place-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
 #clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
 #clock small{display:block;color:#bfae8c;font-size:11px;margin-top:2px}
-#status{position:absolute;left:14px;bottom:196px;z-index:6;display:flex;gap:8px}
-#status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:4px 11px;font-size:12px;color:#f0e3c2}
-#narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:118px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.65;backdrop-filter:blur(4px);z-index:5;min-height:52px}
-#actions{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(8,1fr);gap:7px;background:linear-gradient(transparent,rgba(5,8,16,.8) 40%);z-index:5}
-.act{background:rgba(32,26,18,.85);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:9px 0 7px;font-size:13px;text-align:center;cursor:pointer}
-.act span{display:block;font-size:19px;margin-bottom:2px}
+#status{position:absolute;left:14px;right:14px;bottom:242px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}
+#status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:3px 9px;font-size:11px;color:#f0e3c2;white-space:nowrap}
+#status span.warn{border-color:#e26a5a;color:#ffb3a3}
+#narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:148px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;backdrop-filter:blur(4px);z-index:5;height:86px;overflow-y:auto}
+#actions{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:linear-gradient(transparent,rgba(5,8,16,.85) 35%);z-index:5}
+.act{background:rgba(32,26,18,.85);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:7px 0 6px;font-size:12px;text-align:center;cursor:pointer;min-height:52px}
+.act span{display:block;font-size:18px;margin-bottom:1px}
 .act:active{background:rgba(84,62,32,.9)}
 .act.flash{border-color:#e8b34b;box-shadow:0 0 12px rgba(232,179,75,.7);background:rgba(84,62,32,.95)}
+/* outside / sub-scenes */
 #out-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#out-fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+#out-ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;
+ background:radial-gradient(ellipse at 50% 32%,#39424e 0%,#20262f 50%,#0e1116 100%);color:#c9cfd6}
+#out-ph .big{font-size:54px;display:block;margin-bottom:14px}
+#out-ph p{font-size:14px;line-height:1.8;color:#9aa3ad}
+#out-fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+#celestial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #topbar2{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(rgba(5,8,16,.55),transparent);z-index:5}
 #out-clock{text-align:right;font-size:13px;color:#e8dcc0;text-shadow:0 1px 4px #000}
-#out-status{position:absolute;left:14px;bottom:170px;z-index:6;display:flex;gap:8px}
-#out-status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:4px 11px;font-size:12px;color:#f0e3c2}
+#out-clock small{display:block;color:#bfae8c;font-size:11px;margin-top:2px}
+#out-status{position:absolute;left:14px;right:14px;bottom:224px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}
+#out-status span{background:rgba(12,16,28,.66);border:1px solid rgba(216,190,140,.35);border-radius:999px;padding:3px 9px;font-size:11px;color:#f0e3c2;white-space:nowrap}
+#out-status span.warn{border-color:#e26a5a;color:#ffb3a3}
 #out-name{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;text-shadow:0 1px 6px #000}
 #out-sub{font-size:12px;color:#d8c9a3;margin-top:2px;text-shadow:0 1px 4px #000}
-#out-narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:86px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.65;backdrop-filter:blur(4px);z-index:5}
+#out-narr{color:#f3e9d2;position:absolute;left:14px;right:14px;bottom:136px;background:rgba(12,16,28,.72);border:1px solid rgba(216,190,140,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;backdrop-filter:blur(4px);z-index:5;height:80px;overflow-y:auto}
+#out-actions{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;background:linear-gradient(transparent,rgba(5,8,16,.85) 35%);z-index:5}
+.oact{flex:1 1 21%;background:rgba(32,26,18,.88);border:1px solid rgba(216,190,140,.45);color:#f3e9d2;border-radius:12px;padding:8px 2px 7px;font-size:12px;text-align:center;cursor:pointer;min-height:52px}
+.oact span{display:block;font-size:18px;margin-bottom:1px}
+.oact:active{background:rgba(84,62,32,.95)}
+.oact.gate{opacity:.55}
 /* map screens */
 .map-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100dvh)*0.5627));max-height:100%;aspect-ratio:780/1386;background-size:100% 100%;background-position:center;background-color:#e6d7b8}
 #world-pins,#region-pins{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100dvh)*0.5627));max-height:100%;aspect-ratio:780/1386;pointer-events:none;z-index:4}
@@ -57,24 +74,64 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 .pin.here .dot{border-color:#7ee2a0;box-shadow:0 0 14px rgba(126,226,160,.7)}
 .back-btn{position:absolute;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;background:rgba(20,26,42,.9);border:1px solid rgba(216,190,140,.5);color:#f3e9d2;border-radius:12px;padding:10px 18px;font-size:14px;cursor:pointer}
 /* sheet */
-#sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,34,.97);border-top:1px solid rgba(216,190,140,.4);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .35s}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,34,.97);border-top:1px solid rgba(216,190,140,.4);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .35s;max-height:84dvh;overflow-y:auto}
 #sheet.on{transform:none}
 #sheet h2{font-size:19px;letter-spacing:2px;margin-bottom:6px}
 #sheet .desc{font-size:14px;line-height:1.7;color:#e2d5b8}
-#sheet .meta{font-size:12px;color:#bfae8c;margin:10px 0 16px;line-height:1.8}
-.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(180deg,#c98f2e,#a8741f);color:#fff8ea;font-size:16px;font-weight:600;letter-spacing:2px;cursor:pointer}
+#sheet .meta{font-size:12.5px;color:#bfae8c;margin:10px 0 14px;line-height:1.85}
+#sheet .meta .red{color:#ff9d8a;font-weight:600}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(180deg,#c98f2e,#a8741f);color:#fff8ea;font-size:15px;font-weight:600;letter-spacing:1px;cursor:pointer;margin-top:10px}
 .btn:disabled{background:#3a4152;color:#9aa3b5}
-.btn.ghost{background:transparent;border:1px solid rgba(216,190,140,.5);color:#e8dcc0;margin-top:10px}
-/* album */
-#album{position:absolute;inset:0;background:linear-gradient(180deg,#141a2c,#0b1220);overflow-y:auto;padding:20px 16px 90px}
-#album h1{font-size:22px;letter-spacing:4px;margin-bottom:4px}
-#album .sub{font-size:12px;color:#bfae8c;margin-bottom:18px}
+.btn.ghost{background:transparent;border:1px solid rgba(216,190,140,.5);color:#e8dcc0}
+.btn.danger{background:linear-gradient(180deg,#a83e2e,#7e2b1f)}
+.recipe{display:flex;gap:12px;align-items:center;background:rgba(255,248,234,.06);border:1px solid rgba(216,190,140,.3);border-radius:14px;padding:11px 12px;margin-bottom:9px;cursor:pointer}
+.recipe .ic{font-size:32px;width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(232,179,75,.12);border-radius:12px}
+.recipe h3{font-size:15px;margin-bottom:2px}
+.recipe p{font-size:12px;color:#d8c9a3;line-height:1.55}
+.recipe .lack{color:#ff9d8a}
+.recipe.off{opacity:.5;cursor:default}
+/* album + rv shared cards */
+#album,#rv{position:absolute;inset:0;background:linear-gradient(180deg,#141a2c,#0b1220);overflow-y:auto;padding:20px 16px 90px}
+#album h1,#rv h1{font-size:22px;letter-spacing:4px;margin-bottom:4px}
+#album .sub,#rv .sub{font-size:12px;color:#bfae8c;margin-bottom:16px;line-height:1.7}
 .card{display:flex;gap:14px;background:rgba(255,248,234,.06);border:1px solid rgba(216,190,140,.3);border-radius:16px;padding:14px;margin-bottom:12px;align-items:center}
 .card .ic{font-size:38px;width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(232,179,75,.12);border-radius:14px}
 .card h3{font-size:16px;margin-bottom:4px}
 .card p{font-size:13px;color:#d8c9a3;line-height:1.6}
 .card.empty{opacity:.45}
-#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%) translateY(-8px);background:rgba(12,16,28,.92);border:1px solid rgba(232,179,75,.6);color:#ffe9bb;padding:12px 20px;border-radius:14px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:.4s;text-align:center;max-width:86%}
+/* rv page */
+.floor-tabs{display:flex;gap:8px;margin-bottom:14px}
+.floor-tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(216,190,140,.5);background:rgba(32,26,18,.7);color:#e8dcc0;font-size:14px;cursor:pointer}
+.floor-tabs button.on{background:linear-gradient(180deg,#c98f2e,#a8741f);color:#fff8ea;font-weight:600}
+.floor-img{width:100%;border-radius:16px;display:block;margin-bottom:12px}
+.floor-ph{border:1.5px dashed rgba(216,190,140,.55);border-radius:16px;padding:26px 18px;text-align:center;margin-bottom:12px;
+ background:radial-gradient(ellipse at 50% 30%,#2c3138,#171b21 75%);color:#c9cfd6}
+.floor-ph .big{font-size:44px;display:block;margin-bottom:10px}
+.floor-ph p{font-size:13px;line-height:1.8;color:#9aa3ad}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 2px;border-bottom:1px solid rgba(216,190,140,.16);color:#e8dcc0}
+.kv b{color:#ffd98a;font-weight:600}
+.sec-t{font-size:16px;letter-spacing:2px;margin:18px 0 10px;color:#ffd98a}
+.up-row{display:flex;gap:12px;align-items:center;background:rgba(255,248,234,.06);border:1px solid rgba(216,190,140,.3);border-radius:14px;padding:12px;margin-bottom:9px}
+.up-row .ic{font-size:28px;width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(232,179,75,.12);border-radius:12px}
+.up-row h3{font-size:15px;margin-bottom:2px}
+.up-row p{font-size:12px;color:#d8c9a3;line-height:1.55}
+.up-btn{flex:none;border:none;border-radius:11px;padding:10px 13px;background:linear-gradient(180deg,#c98f2e,#a8741f);color:#fff8ea;font-size:13px;font-weight:600;cursor:pointer}
+.up-btn:disabled{background:#3a4152;color:#9aa3b5}
+/* eating + settlement overlays */
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(4,6,12,.82);backdrop-filter:blur(3px)}
+.overlay.on{display:flex}
+#eat{z-index:35}#settle{z-index:36}
+.panel{width:100%;max-width:400px;background:linear-gradient(180deg,#1c2338,#121828);border:1px solid rgba(216,190,140,.5);border-radius:22px;padding:24px 20px;text-align:center;max-height:88dvh;overflow-y:auto}
+.panel .food-ph{border:1.5px dashed rgba(216,190,140,.5);border-radius:16px;padding:22px 10px 14px;margin-bottom:16px;
+ background:radial-gradient(ellipse at 50% 35%,#33302a,#1d1a16 78%)}
+.panel .food-ic{font-size:72px;display:block;line-height:1.15}
+.panel .ph-note{font-size:11px;color:#9aa3ad;margin-top:8px;letter-spacing:1px}
+.panel h2{font-size:21px;letter-spacing:3px;margin-bottom:8px}
+.panel .desc{font-size:14px;line-height:1.75;color:#e2d5b8;text-align:left;margin-bottom:14px}
+.panel .nums{display:flex;gap:8px;margin-bottom:6px}
+.panel .nums div{flex:1;background:rgba(255,248,234,.07);border:1px solid rgba(216,190,140,.3);border-radius:12px;padding:9px 2px;font-size:12px;color:#d8c9a3}
+.panel .nums b{display:block;font-size:17px;color:#ffd98a;margin-bottom:2px}
+#toast{position:absolute;left:50%;top:16%;transform:translateX(-50%) translateY(-8px);background:rgba(12,16,28,.94);border:1px solid rgba(232,179,75,.6);color:#ffe9bb;padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:40;opacity:0;pointer-events:none;transition:.4s;text-align:center;max-width:88%;line-height:1.6}
 #toast.on{opacity:1;transform:translateX(-50%)}
 #travel{position:absolute;inset:0;z-index:30;background:#05080f;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:30px}
 #travel.on{display:flex}
@@ -90,6 +147,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
   <!-- HOME -->
   <div class="screen on" id="scr-home">
     <img id="scene-bg" alt="">
+    <div id="scene-ph"><div><span class="big">☢️</span><p id="scene-ph-txt">灰烬镇主图待生成<br>（Gemini 出图后替换）</p></div></div>
     <img id="scene-home" src="assets/home.webp" alt="">
     <canvas id="fx"></canvas>
     <div id="dim"></div><div id="daylight"></div>
@@ -97,7 +155,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
       <div><div id="place-name">青海湖</div><div id="place-sub">星空之下，湖水如镜</div></div>
       <div id="clock"><span id="clock-t">夜里 9:00</span><small id="clock-d">旅程第 1 天</small></div>
     </div>
-    <div id="status"><span id="st-mood"></span><span id="st-energy"></span><span id="st-full"></span></div>
+    <div id="status"><span id="st-mood"></span><span id="st-energy"></span><span id="st-full"></span><span id="st-fuel"></span><span id="st-end"></span><span id="st-cool" style="display:none"></span></div>
     <div id="narr">暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。</div>
     <div id="actions">
       <div class="act" data-a="cook"><span>🍳</span>煮饭</div>
@@ -105,19 +163,22 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
       <div class="act" data-a="read"><span>📖</span>读书</div>
       <div class="act" data-a="sleep"><span>🌙</span>睡觉</div>
       <div class="act" data-a="walk"><span>🚶</span>下车</div>
+      <div class="act" data-a="rv"><span>🚐</span>房车</div>
       <div class="act" data-a="album"><span>🎐</span>纪念册</div>
       <div class="act" data-a="map"><span>🗺️</span>出发</div>
       <div class="act" data-a="sound"><span id="sound-ic">🔇</span>声音</div>
     </div>
   </div>
-  <!-- OUTSIDE -->
+  <!-- OUTSIDE / SUB-SCENES -->
   <div class="screen" id="scr-outside">
     <img id="out-bg" alt="">
+    <div id="out-ph"><div><span class="big" id="out-ph-ic">🏚️</span><p id="out-ph-txt">子场景图待生成</p></div></div>
+    <canvas id="celestial"></canvas>
     <canvas id="out-fx"></canvas>
     <div id="topbar2"><div><div id="out-name"></div><div id="out-sub"></div></div><div id="out-clock"></div></div>
-    <div id="out-status"><span id="ost-mood"></span><span id="ost-energy"></span><span id="ost-full"></span></div>
+    <div id="out-status"><span id="ost-mood"></span><span id="ost-energy"></span><span id="ost-full"></span><span id="ost-fuel"></span><span id="ost-end"></span></div>
     <div id="out-narr"></div>
-    <button class="back-btn" onclick="show('home')">← 回车上</button>
+    <div id="out-actions"></div>
   </div>
   <!-- WORLD MAP -->
   <div class="screen" id="scr-world">
@@ -129,7 +190,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
   <!-- REGION MAP -->
   <div class="screen" id="scr-region">
     <img class="map-wrap" id="region-bg" alt="">
-    <div class="map-head"><h1 id="region-name">亚洲区</h1><p>点一个地方，暖港号就开过去。</p></div>
+    <div class="map-head"><h1 id="region-name">亚洲区</h1><p>点一个地方，看看环境和燃料再决定出发。</p></div>
     <div id="region-pins"></div>
     <button class="back-btn" onclick="show('world')">← 世界地图</button>
   </div>
@@ -138,37 +199,129 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
     <div id="album"></div>
     <button class="back-btn" onclick="show('home')">← 回到车里</button>
   </div>
+  <!-- RV -->
+  <div class="screen" id="scr-rv">
+    <div id="rv"></div>
+    <button class="back-btn" onclick="show('home')">← 回到车里</button>
+  </div>
   <div id="sheet"></div>
+  <div class="overlay" id="eat"><div class="panel" id="eat-panel"></div></div>
+  <div class="overlay" id="settle"><div class="panel" id="settle-panel"></div></div>
   <div id="toast"></div>
   <div id="travel"><div class="ship">🚐</div><p id="travel-txt"></p><div class="bar"><i id="travel-bar"></i></div></div>
 </div>
 <script>
+/* ================= 数据 =================
+   v2 第一批 (2026-12-24): 环境耐受(天数制)/资源/引擎冷却3天/房车升级/
+   子场景/食谱/卡路里身体。数值口径见 v2 系统设计稿 §十。 */
 const PLACES={
- qinghai:{name:'青海湖',sub:'星空之下，湖水如镜',img:'assets/qinghai-lake.webp',icon:'🌌',x:34,y:46,weather:'clear',
-  desc:'高原上的大湖，夜里银河横贯天际，湖面把星星一颗不落倒映出来。',
-  arrive:'暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。',
-  event:{title:'等银河升起',steps:[
+ qinghai:{name:'青海湖',sub:'星空之下，湖水如镜',img:'assets/qinghai-lake.webp',imgDay:'assets/qinghai-lake-day.webp',icon:'🌌',x:34,y:46,weather:'clear',
+  env:{label:'温和',rate:20},exercise:'湖畔慢跑',gather:['青稞','酥油','牦牛肉'],
+  desc:'高原上的大湖，夜里银河横贯天际，湖面把星星一颗不落倒映出来。环境温和，车体耐受会慢慢回复。',
+  arrive:'暖港号缓缓停在湖边。关掉车灯，银河从天窗里压下来，湖面静得像一块镜子。引擎开始冷却，要在这里住上几天了。',
+  event:{title:'等银河升起',reward:{parts:2,beans:2},steps:[
    {need:'coffee',text:'你泡了杯咖啡，坐在窗边。湖面起了微澜，星星在水里轻轻晃。银河还低，再等等。'},
    {need:'read',text:'读了几页书再抬头，银河已经升到天窗正中央，亮得不像话。湖边草丛里有什么在微微发光。'},
    {need:'cook',text:'你煮了锅热汤，端到窗边慢慢喝。吃完下车走走，在草丛里捡到一块深蓝色的石头，表面布满银色星纹——像把今晚的星空揣进了口袋。'}],
    souvenir:{icon:'🪨',name:'星纹石',desc:'青海湖畔捡到的深蓝石头，银色星纹像凝固的银河。'}}},
- temple:{name:'雪山古寺',sub:'雪夜，石灯笼亮着',img:'assets/temple-snow.webp',icon:'🏯',x:15,y:55,weather:'snow',
-  desc:'雪山脚下的古寺，雪夜里只有门前石灯笼亮着一团暖光。',
-  arrive:'雪下得正紧。暖港号停在寺外的雪坡上，石灯笼的暖光在雪幕里晕开一小团。车底传来细细的叫声。',
-  event:{title:'雪夜的客人',steps:[
+ temple:{name:'雪山古寺',sub:'雪夜，石灯笼亮着',img:'assets/temple-snow.webp',imgDay:'assets/temple-snow-day.webp',icon:'🏯',x:15,y:55,weather:'snow',
+  env:{label:'极寒·轻',rate:-15,heatFuel:5},exercise:'雪地爬坡',gather:['姜','山菌','糍粑'],
+  desc:'雪山脚下的古寺，雪夜里只有门前石灯笼亮着一团暖光。极寒环境，车体耐受每天下降，取暖还要多耗燃料。',
+  arrive:'雪下得正紧。暖港号停在寺外的雪坡上，石灯笼的暖光在雪幕里晕开一小团。车底传来细细的叫声。引擎开始冷却。',
+  event:{title:'雪夜的客人',reward:{parts:2,beans:2},steps:[
    {need:'cook',text:'你煮了碗热面，香味飘出去。车底的叫声停了，一只寺猫探出头，抖掉耳朵上的雪，盯着你的碗。'},
    {need:'coffee',text:'你倒了小碟温水放在车门边。寺猫慢慢走出来，喝完水，蹭了蹭你的鞋，在暖炉边的垫子上团成一团睡着了。'},
    {need:'sleep',text:'清晨醒来，雪停了。寺猫站在车外等你，领着你走到寺门前——门环上挂着一只铜风铃，风一吹，清清亮亮。老僧开门笑道：它替你选的。'}],
    souvenir:{icon:'🎐',name:'铜风铃',desc:'雪山古寺的铜风铃，寺猫替你选的，风过时声音清亮。'}}},
- jiangnan:{name:'江南水乡',sub:'雨夜，灯火倒映河面',img:'assets/jiangnan-rain.webp',icon:'🏮',x:80,y:55,weather:'rain',
-  desc:'白墙黛瓦的古镇，雨夜里河道倒映着两岸灯火，红灯笼在桥头晃。',
-  arrive:'雨丝斜斜地落。暖港号停在河边，隔水是白墙黛瓦的老房子，木窗透着暖光，评弹的调子混着雨声飘过来。',
-  event:{title:'隔水听评弹',steps:[
+ jiangnan:{name:'江南水乡',sub:'雨夜，灯火倒映河面',img:'assets/jiangnan-rain.webp',imgDay:'assets/jiangnan-rain-day.webp',icon:'🏮',x:80,y:55,weather:'rain',
+  env:{label:'温和',rate:20},exercise:'沿河快走',gather:['莼菜','河鲜','春笋'],
+  desc:'白墙黛瓦的古镇，雨夜里河道倒映着两岸灯火，红灯笼在桥头晃。环境温和，适合久住补给。',
+  arrive:'雨丝斜斜地落。暖港号停在河边，隔水是白墙黛瓦的老房子，木窗透着暖光，评弹的调子混着雨声飘过来。引擎开始冷却。',
+  event:{title:'隔水听评弹',reward:{parts:2,beans:2},steps:[
    {need:'coffee',text:'你冲了咖啡，靠在窗边听。对岸茶馆里三弦响起，唱的是《声声慢》，雨打河面的声音正好合拍。'},
    {need:'read',text:'你翻开书，读几行，听几句。雨小了些，红灯笼的倒影在河里拉得长长的。'},
    {need:'cook',text:'你炖了锅腌笃鲜，香气飘过河面。茶馆老板娘撑伞过来，送你一只青花小碗：听了一晚上评弹的客人，该有一只碗。'}],
-   souvenir:{icon:'🍵',name:'青花小碗',desc:'江南茶馆老板娘送的青花小碗，盛汤正好。'}}}
+   souvenir:{icon:'🍵',name:'青花小碗',desc:'江南茶馆老板娘送的青花小碗，盛汤正好。'}}},
+ huijin:{name:'灰烬镇',sub:'辐射废墟，绿雾弥漫',img:'assets/huijin-town.webp',imgDay:'assets/huijin-town-day.webp',icon:'☢️',x:12,y:30,weather:'ash',
+  env:{label:'辐射·重',rate:-28},exercise:'绕车体能训练',gather:['罐头','罐头','咖啡豆'],
+  desc:'中亚荒原上被遗弃的虚构小镇，辐射绿雾在街道间流动。重度环境：车体耐受掉得很快，住不了几天，但旧世界的零件和咖啡豆还埋在这里。',
+  arrive:'暖港号在镇口停下。绿雾贴着地面慢慢流，旧水塔的影子立在阴云下，整条街只有一扇窗还亮着。辐射读数在爬升——引擎冷却的这几天，要算着耐受过。',
+  event:{title:'信号塔的广播',reward:{parts:4,beans:3},steps:[
+   {need:'read',text:'夜里收音机自己响了：一段循环广播，报着几十年前的时刻表，中间夹着电流声。源头在镇子深处的信号塔。'},
+   {need:'explore',node:'station',text:'废弃车站的候车室里，旧时刻表还钉在墙上，最后一班车的时间被人用红笔圈了起来。广播里报的，正是这一班。'},
+   {need:'sleep',text:'你睡了一夜。清晨醒来，广播停了——信号塔顶的红灯熄了，绿雾好像也淡了一点。车门边放着一台旧收音机，不知道是谁留下的，或者，它自己走过来的。'}],
+   souvenir:{icon:'📻',name:'旧收音机',desc:'灰烬镇信号塔广播停播后出现在车门边的旧收音机，偶尔还会自己响一声。'}}}
 };
+/* 行驶燃料(基础值, 引擎升级 -15%/级) 与时长 */
+const DIST={qinghai:{temple:18,jiangnan:30,huijin:38},temple:{qinghai:18,jiangnan:34,huijin:26},
+ jiangnan:{qinghai:30,temple:34,huijin:40},huijin:{qinghai:38,temple:26,jiangnan:40}};
+/* 子场景节点图: main=下车主场景, links 带方向; gate=体能门槛;
+   loot: 探索产出(ing 食材池 / beans 咖啡豆概率 / parts 零件概率, 首次探索保底) */
+const SUB={
+ qinghai:{main:{name:'青海湖畔',links:[{dir:'← 左',to:'meadow'},{dir:'右 →',to:'observatory'}]},
+  meadow:{name:'湖畔草甸',icon:'🌾',img:'assets/qinghai-meadow.webp',sub:'左 · 采集地',
+   desc:'草甸在暮色里铺向湖面，野花和露水一起发亮，远处有牦牛的剪影。牧民留下的小棚边堆着青稞和酥油。',
+   links:[{dir:'→ 回湖边',to:'main'}],loot:{ing:['青稞','酥油','牦牛肉'],beans:.25,parts:.3}},
+  observatory:{name:'观星台',icon:'🔭',img:'assets/qinghai-observatory.webp',sub:'右 · 体能 30',gate:30,
+   desc:'石砌的观星台立在湖边高处，黄铜望远镜对着银河，灯笼在风里轻轻晃。爬上来费了些力气，但整片星空都归你了。',
+   links:[{dir:'← 回湖边',to:'main'}],loot:{ing:['青稞'],beans:.4,parts:.5}}},
+ temple:{main:{name:'古寺雪坡',links:[{dir:'前进 ↑',to:'gate'}]},
+  gate:{name:'古寺山门',icon:'⛩️',img:'assets/temple-gate.webp',sub:'前进 · 山门',
+   desc:'雪落在山门的瓦上，石灯笼亮着，台阶上有一串小小的猫爪印，通向半开的木门和门里的暖光。',
+   links:[{dir:'↓ 回雪坡',to:'main'},{dir:'前进 ↑',to:'courtyard'}],loot:{ing:['姜','糍粑'],beans:.3,parts:.3}},
+  courtyard:{name:'寺院庭院',icon:'🏯',img:null,sub:'前进 · 庭院',
+   desc:'庭院里积雪没过脚踝，老松下堆着柴火和晾晒的山菌，寺猫蹲在廊下看你。',
+   links:[{dir:'↓ 回山门',to:'gate'},{dir:'前进 ↑',to:'cave'}],loot:{ing:['山菌','姜','糍粑'],beans:.35,parts:.4}},
+  cave:{name:'后山洞窟',icon:'🕳️',img:null,sub:'前进 · 体能 50',gate:50,
+   desc:'后山的洞窟口结着冰凌，里面有前人留下的石灶和壁画，洞壁渗出的水在石臼里积成一汪清泉。',
+   links:[{dir:'↓ 回庭院',to:'courtyard'}],loot:{ing:['山菌'],beans:.5,parts:.7}}},
+ jiangnan:{main:{name:'河边石岸',links:[{dir:'← 左',to:'bridge'},{dir:'右 →',to:'teahouse'},{dir:'前进 ↑',to:'lane'}]},
+  bridge:{name:'石桥',icon:'🌉',img:'assets/jiangnan-bridge.webp',sub:'左 · 石桥',
+   desc:'石拱桥跨过河道，红灯笼的倒影在雨纹里碎成一片，桥洞下泊着乌篷船，船舱里有渔民留下的河鲜。',
+   links:[{dir:'→ 回河边',to:'main'}],loot:{ing:['河鲜','春笋'],beans:.25,parts:.3}},
+  teahouse:{name:'茶馆',icon:'🍵',img:null,sub:'右 · 茶馆',
+   desc:'茶馆的木窗透着暖光，评弹声隔着雨幕飘出来。老板娘说，听曲的客人可以带走些莼菜和茶点。',
+   links:[{dir:'← 回河边',to:'main'}],loot:{ing:['莼菜','春笋'],beans:.55,parts:.25}},
+  lane:{name:'水巷深处',icon:'🏮',img:null,sub:'前进 · 水巷',
+   desc:'水巷越走越窄，两岸的灯火在水里连成一条光带，巷子尽头有座小小的土地庙，香火居然还没断。',
+   links:[{dir:'↓ 回河边',to:'main'}],loot:{ing:['莼菜','河鲜'],beans:.4,parts:.5}}},
+ huijin:{main:{name:'灰烬镇口',links:[{dir:'前进 ↑',to:'station'}]},
+  station:{name:'废弃车站',icon:'🚉',img:null,sub:'前进 · 车站',
+   desc:'候车室的长椅上积着灰，旧时刻表钉在墙上，售票窗口后堆着没开封的罐头和一台拆了一半的机器。',
+   links:[{dir:'↓ 回镇口',to:'main'},{dir:'前进 ↑',to:'clinic'}],loot:{ing:['罐头'],beans:.6,parts:.8}},
+  clinic:{name:'地下诊所',icon:'🏥',img:null,sub:'前进 · 诊所',
+   desc:'地下诊所的门虚掩着，药柜倒了一半，角落里有整箱的应急罐头和过滤芯——都是能用的东西。',
+   links:[{dir:'↓ 回车站',to:'station'},{dir:'前进 ↑',to:'tower'}],loot:{ing:['罐头'],beans:.5,parts:.9}},
+  tower:{name:'信号塔',icon:'🗼',img:null,sub:'前进 · 体能 50',gate:50,
+   desc:'信号塔的铁梯锈得发红，爬到顶层，整个灰烬镇和荒原都在脚下。塔顶的设备间里有保存完好的零件和咖啡豆。',
+   links:[{dir:'↓ 回诊所',to:'clinic'}],loot:{ing:['罐头'],beans:.8,parts:1}}}
+};
+const RECIPES=[
+ {id:'buttertea',name:'酥油茶',icon:'🍵',cost:{'酥油':1,'青稞':1},kcal:320,mood:8,full:25,protein:false,
+  desc:'酥油在热茶里化开，青稞的香气浮上来。第一口有点咸，第二口就暖到胃里了——高原的夜里，这就是最好的东西。'},
+ {id:'yaksoup',name:'牦牛肉汤',icon:'🍲',cost:{'牦牛肉':2,'青稞':1},kcal:680,mood:12,full:55,protein:true,
+  desc:'牦牛肉炖得酥烂，汤面浮着一层金黄的油花，青稞吸饱了肉汤。窗外是星空，碗里是人间。'},
+ {id:'gingertea',name:'姜茶',icon:'🫖',cost:{'姜':1},kcal:90,mood:7,full:10,protein:false,
+  desc:'姜片在热水里舒展开，辣意顺着喉咙一路暖下去。雪夜里喝这个，手指都重新有了知觉。'},
+ {id:'mushnoodle',name:'山菌面',icon:'🍜',cost:{'山菌':2,'糍粑':1},kcal:560,mood:11,full:50,protein:true,
+  desc:'山菌的鲜味全进了汤里，糍粑切成条当面，糯而有嚼劲。寺猫在车外闻着味，叫了一声。'},
+ {id:'watershield',name:'莼菜羹',icon:'🥣',cost:{'莼菜':2},kcal:180,mood:10,full:20,protein:false,
+  desc:'莼菜滑溜溜的，羹汤清亮，带着河水的清气。雨声里慢慢喝，像把江南的春天含在嘴里。'},
+ {id:'fishcongee',name:'河鲜粥',icon:'🍤',cost:{'河鲜':2,'春笋':1},kcal:620,mood:12,full:55,protein:true,
+  desc:'河鲜的鲜、春笋的脆，都熬进了绵密的粥里。对岸的评弹正唱到妙处，这一碗粥配得上。'},
+ {id:'canned',name:'热罐头',icon:'🥫',cost:{'罐头':1},kcal:420,mood:2,full:40,protein:true,
+  desc:'旧世界的罐头加热后居然还不错，肉香扎实。生产日期就别看了，好吃就行。'}
+];
+const UPGRADES=[
+ {id:'shield',name:'车体防护',icon:'🛡️',costs:[3,6,10],
+  desc:l=>`耐受上限 ${[100,130,170,220][l]}${l<3?' → '+[100,130,170,220][l+1]:''}，在恶劣环境住得更久`},
+ {id:'engine',name:'引擎',icon:'🔧',costs:[3,6,10],
+  desc:l=>`抵达冷却 ${['3 天','2 天','1 天','12 小时'][l]}${l<3?' → '+['3 天','2 天','1 天','12 小时'][l+1]:''}，行驶油耗 -${l*15}%${l<3?' → -'+(l+1)*15+'%':''}`},
+ {id:'storage',name:'仓储',icon:'📦',costs:[2,5,8],
+  desc:l=>`燃料上限 ${[100,140,180,240][l]}${l<3?' → '+[100,140,180,240][l+1]:''}，食材格 ${[12,18,26,36][l]}${l<3?' → '+[12,18,26,36][l+1]:''}，咖啡豆上限 ${[20,30,45,60][l]}${l<3?' → '+[20,30,45,60][l+1]:''}`},
+ {id:'synth',name:'食物合成机',icon:'🍞',costs:[2,4,7],
+  desc:l=>`营养块耗燃料 ${[6,5,4,3][l]}${l<3?' → '+[6,5,4,3][l+1]:''}，热量 ${[450,520,600,700][l]}${l<3?' → '+[450,520,600,700][l+1]:''} 大卡${l<3?'':'，风味块带一点心情'}`}
+];
 const REGIONS=[
  {id:'asia',name:'亚洲区',icon:'🏯',x:55,y:47,open:true},
  {id:'europe',name:'欧洲区',icon:'🏰',x:27,y:44,open:false,lock:'需要船载模块'},
@@ -179,100 +332,485 @@ const REGIONS=[
 const WALK_TEXT={
  qinghai:['你沿着湖边慢慢走，草叶上全是露水，银河倒映在脚边的浅滩里。','湖风有点凉，你把外套拉链拉到顶。远处有夜鸟叫了一声，又静下来。','你蹲下来摸了摸湖水，凉得清醒。回头看暖港号，车窗透着暖黄的光，像一盏停在湖边的灯。'],
  temple:['你踩着雪往寺门走，脚印一串，石灯笼的光把雪照得暖黄。','雪落在肩上，你站在松树下听了会儿，什么声音都没有，只有雪落的声音。','寺猫从墙头跳下来，陪你走了一小段，又钻回柴房去了。'],
- jiangnan:['你撑着伞沿河走，石板路被雨打得发亮，红灯笼的倒影在水里晃。','桥上站了一会儿，雨丝斜斜地飘，茶馆的评弹声隔水传来，听不真切，反而更好听。','乌篷船从桥洞下慢慢划出来，船家戴着斗笠，朝你点了点头。']};
+ jiangnan:['你撑着伞沿河走，石板路被雨打得发亮，红灯笼的倒影在水里晃。','桥上站了一会儿，雨丝斜斜地飘，茶馆的评弹声隔水传来，听不真切，反而更好听。','乌篷船从桥洞下慢慢划出来，船家戴着斗笠，朝你点了点头。'],
+ huijin:['你戴好面罩沿着街道走，绿雾在脚边流动，旧巴士的车窗里黑洞洞的。','风穿过空楼，发出呜呜的声音。回头看暖港号，车窗的暖光是这条街上唯一活着的东西。','辐射计数器轻轻响着。你不敢久留，但这座镇子安静得让人想多看一会儿。']};
 const ACT_TEXT={
- cook:['灶台的火苗舔着锅底，香气慢慢充满小小的车厢。','你给自己做了顿热乎的，窗外再冷，胃里是暖的。','锅里咕嘟咕嘟冒着泡，你靠在台边，看窗外的景色下饭。'],
  coffee:['咖啡的香气和暖气混在一起，你捧着杯子，什么也不想。','热咖啡下肚，整个人松弛下来。窗外的世界再大，此刻也只是一幅画。'],
  read:['台灯的光晕落在书页上，你读得很慢，偶尔抬头看一眼窗外。','书里是别人的远方，窗外是你的。'],
  sleep:['你钻进被窝，绗缝被蓬松又暖和。听着外面的动静，慢慢睡着了。']
 };
-let S=JSON.parse(localStorage.getItem('nuanganghao')||'null')||{place:'qinghai',day:1,hour:21,step:{},done:{},souvenirs:[],mood:70,energy:80,full:65};
-if(S.mood===undefined){S.mood=70;S.energy=80}if(S.full===undefined)S.full=65
-function save(){localStorage.setItem('nuanganghao',JSON.stringify(S))}
+/* ================= 状态与存档迁移 ================= */
+let S;
+try{S=JSON.parse(localStorage.getItem('nuanganghao')||'null')}catch(e){S=null}
+if(!S||typeof S!=='object')S={place:'qinghai',day:1,hour:21,step:{},done:{},souvenirs:[],mood:70,energy:80,full:65};
+if(!PLACES[S.place])S.place='qinghai';
+S.step=S.step||{};S.done=S.done||{};S.souvenirs=S.souvenirs||[];
+if(S.mood===undefined)S.mood=70;if(S.energy===undefined)S.energy=80;if(S.full===undefined)S.full=65;
+if(S.day===undefined)S.day=1;if(S.hour===undefined)S.hour=21;
+/* v2 新字段: 缺失才补起始物资, 旧进度(地点/事件/纪念品)原样保留 */
+if(S.fuel===undefined){S.fuel=80;S.beans=3;S.parts=2;S.inv={'青稞':2,'酥油':1,'姜':1,'糍粑':1}}
+S.inv=S.inv||{};if(S.beans===undefined)S.beans=0;if(S.parts===undefined)S.parts=0;
+S.up=S.up||{};['shield','engine','storage','synth'].forEach(k=>{if(S.up[k]===undefined)S.up[k]=0});
+if(S.endurance===undefined)S.endurance=100;
+if(S.cooldown===undefined)S.cooldown=0; /* 老玩家不困在原地 */
+if(S.fitness===undefined)S.fitness=40;
+if(S.bodyScore===undefined)S.bodyScore=0;
+S.today=S.today||{intake:0,exercise:0,protein:0};
+S.explore=S.explore||{};S.gather=S.gather||{};
+function save(){try{localStorage.setItem('nuanganghao',JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
-function show(n){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('scr-'+n).classList.add('on');closeSheet();if(n!=='home'&&n!=='outside'&&fxTimer){cancelAnimationFrame(fxTimer);fxTimer=null}if(n==='album')renderAlbum();if(n==='world')renderWorld();if(n==='region')renderRegion();if(n==='home')renderHome()}
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ================= 派生数值 ================= */
+const endCap=()=>[100,130,170,220][S.up.shield];
+const fuelCap=()=>[100,140,180,240][S.up.storage];
+const slotCap=()=>[12,18,26,36][S.up.storage];
+const beanCap=()=>[20,30,45,60][S.up.storage];
+const cooldownHours=()=>[72,48,24,12][S.up.engine];
+const fuelFactor=()=>1-.15*S.up.engine;
+const synthDef=()=>({fuel:[6,5,4,3][S.up.synth],kcal:[450,520,600,700][S.up.synth],
+ full:[40,45,50,55][S.up.synth],mood:S.up.synth>=3?3:0,name:S.up.synth>=3?'风味块':'营养块'});
+const invCount=()=>Object.values(S.inv).reduce((a,b)=>a+b,0);
+const protection=()=>S.endurance<=0;
+function bodyType(){
+ if(S.bodyScore>=14)return'胖';
+ if(S.fitness>=65&&S.bodyScore<6)return'壮';
+ if(S.bodyScore>=8)return'胖';
+ if(S.bodyScore<=-8)return'瘦';
+ return'匀称';
+}
+function fmtCooldown(h){
+ if(h<=0)return'已就绪';
+ if(h>=24)return (Math.round(h/24*10)/10)+' 天';
+ return Math.ceil(h)+' 小时';
+}
+function stayDays(placeId,endurance){
+ const r=PLACES[placeId].env.rate;
+ if(r>=0)return Infinity;
+ return endurance/Math.abs(r);
+}
+/* ================= 资源增减(带上限) ================= */
+function addInv(name,n){
+ const room=slotCap()-invCount(),gain=Math.max(0,Math.min(n,room));
+ if(gain>0)S.inv[name]=(S.inv[name]||0)+gain;
+ return gain;
+}
+function addBeans(n){const g=Math.max(0,Math.min(n,beanCap()-S.beans));S.beans+=g;return g}
+function addFuel(n){const g=Math.max(0,Math.min(n,fuelCap()-S.fuel));S.fuel+=g;return g}
+function bump(m,e,f){S.mood=clamp(S.mood+m,0,100);S.energy=clamp(S.energy+e,0,100);S.full=clamp(S.full+(f||0),0,100)}
+/* ================= 时间推进 =================
+   所有耗时动作都走这里: 精力/饱腹消耗、环境耐受(按天折算)、
+   取暖燃料、引擎冷却、保护模式惩罚。opts.travel=行驶中耐受回复。 */
+let warnedEnd=false;
+function advance(hours,opts){
+ opts=opts||{};
+ const p=PLACES[S.place];
+ S.energy=clamp(S.energy-hours*3,0,100);
+ S.full=clamp(S.full-hours*4,0,100);
+ const rate=opts.travel?20:p.env.rate;
+ S.endurance=clamp(S.endurance+rate/24*hours,0,endCap());
+ if(!opts.travel&&p.env.heatFuel&&!protection()){
+  const need=p.env.heatFuel/24*hours;
+  if(S.fuel>=need)S.fuel-=need;
+  else{S.endurance=clamp(S.endurance-(need-S.fuel)*4,0,endCap());S.fuel=0}
+ }
+ if(protection()&&!opts.travel){S.mood=clamp(S.mood-hours*2,0,100);S.energy=clamp(S.energy-hours*2,0,100)}
+ S.cooldown=Math.max(0,S.cooldown-hours);
+ S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}
+ if(S.endurance>30)warnedEnd=false;
+ else if(!warnedEnd&&p.env.rate<0){warnedEnd=true;
+  setTimeout(()=>toast(S.endurance<=0?'⚠️ 车体耐受归零，进入保护模式！暖气与合成停机，尽快离开。':'⚠️ 车体耐受只剩 '+Math.round(S.endurance)+'，留意停留时间。'),350)}
+ save();
+}
+/* ================= 事件推进 ================= */
+function eventStep(action,nodeId){
+ const p=PLACES[S.place],step=S.step[S.place]||0;
+ if(S.done[S.place]||!p.event.steps[step])return null;
+ const st=p.event.steps[step];
+ if(st.need!==action)return null;
+ if(st.node&&st.node!==nodeId)return null;
+ S.step[S.place]=step+1;
+ if(S.step[S.place]>=p.event.steps.length){
+  S.done[S.place]=true;
+  if(!S.souvenirs.includes(S.place))S.souvenirs.push(S.place);
+  const rw=p.event.reward||{parts:2,beans:2};
+  S.parts+=rw.parts;const bg=addBeans(rw.beans);
+  setTimeout(()=>toast('🎁 获得纪念品：'+p.event.souvenir.name+'（纪念册）· 零件 +'+rw.parts+' · 咖啡豆 +'+bg),700);
+ }
+ save();
+ return st.text;
+}
+/* ================= 界面 ================= */
+let busy=false,curNode='main',rvFloor=2;
+function show(n){
+ document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
+ $('scr-'+n).classList.add('on');closeSheet();
+ if(n!=='home'&&n!=='outside'&&fxTimer){cancelAnimationFrame(fxTimer);fxTimer=null}
+ if(n==='album')renderAlbum();if(n==='world')renderWorld();if(n==='region')renderRegion();
+ if(n==='home')renderHome();if(n==='rv')renderRV();
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),3000)}
 function narr(t){$('narr').textContent=t}
-function clockStr(){const h=S.hour;const seg=h<5?'深夜':h<8?'清晨':h<12?'上午':h<14?'中午':h<18?'下午':h<21?'傍晚':'夜里';return seg+' '+(h%12||12)+':00'}
+function clockStr(){const h=Math.floor(S.hour);const seg=h<5?'深夜':h<8?'清晨':h<12?'上午':h<14?'中午':h<18?'下午':h<21?'傍晚':'夜里';return seg+' '+(h%12||12)+':00'}
 function lightLevel(p){
  const h=S.hour;
  const day=(h>=7&&h<18)?1:(h===6||h===18)?.55:(h===19||h===5)?.25:0;
  const w=p.weather;
- // 晴: 白天窗外大亮、车内相对暗(对比强); 雨: 昼夜差别小, 白天也灰; 雪: 白天雪地反光亮, 夜里也不全黑
- if(w==='clear')return{day:day*.55,out:1+day*.75,sat:1+day*.2,inn:1-day*.10};
- if(w==='rain') return{day:day*.30,out:1+day*.22,sat:1-day*.12,inn:1+day*.03};
- return{day:day*.45,out:1.06+day*.45,sat:1+day*.05,inn:1+day*.05}; // snow
+ if(w==='clear')return{day:day*.55,out:1+day*.75,sat:1+day*.2,inn:1-day*.10,tint:''};
+ if(w==='rain') return{day:day*.30,out:1+day*.22,sat:1-day*.12,inn:1+day*.03,tint:''};
+ if(w==='ash')  return{day:day*.22,out:.92+day*.3,sat:.72,inn:1+day*.02,tint:' hue-rotate(16deg)'}; /* 辐射绿雾 */
+ return{day:day*.45,out:1.06+day*.45,sat:1+day*.05,inn:1+day*.05,tint:''}; // snow
 }
-function renderHome(){
- const p=PLACES[S.place];
- $('scene-bg').src=p.img;
- const L=lightLevel(p);
- $('daylight').style.opacity=L.day;
- $('scene-bg').style.filter=`brightness(${L.out}) saturate(${L.sat})`;
- $('scene-home').style.filter=`brightness(${L.inn})`;
- $('place-name').textContent=p.name;$('place-sub').textContent=p.sub;
- $('clock-t').textContent=clockStr();
+function statusChips(prefix){
  const moodTxt=S.mood>=80?'心情很好':S.mood>=60?'心情不错':S.mood>=40?'心情平平':'有点低落';
  const enTxt=S.energy>=75?'精神饱满':S.energy>=50?'有点倦了':S.energy>=25?'很困':'困得睁不开眼';
- $('st-mood').textContent='😊 '+moodTxt;$('st-energy').textContent='⚡ '+enTxt;
  const fullTxt=S.full>=80?'吃得很饱':S.full>=55?'不饿':S.full>=30?'有点饿':'饿坏了';
- $('st-full').textContent='🍚 '+fullTxt;$('clock-d').textContent='旅程第 '+S.day+' 天';
- startFx(p.weather);
-
+ $(prefix+'mood').textContent='😊 '+moodTxt;
+ $(prefix+'energy').textContent='⚡ '+enTxt;
+ $(prefix+'full').textContent='🍚 '+fullTxt;
+ $(prefix+'fuel').textContent='⛽ '+Math.floor(S.fuel);
+ const end=$(prefix+'end');
+ end.textContent='🛡️ '+Math.round(S.endurance)+(protection()?' 保护模式':'');
+ end.className=S.endurance<25?'warn':'';
 }
-function advance(hours){S.energy=Math.max(0,S.energy-hours*3);S.full=Math.max(0,S.full-hours*4);S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}save()}
-let busy=false;
+function isDaytime(){return S.hour>=7&&S.hour<18}
+function sceneImg(o){return (isDaytime()&&o.imgDay)?o.imgDay:o.img}
+function renderHome(){
+ const p=PLACES[S.place];
+ $('scene-bg').src=sceneImg(p);$('scene-bg').style.display='block';$('scene-ph').style.display='none';
+ const L=lightLevel(p);
+ $('daylight').style.opacity=(isDaytime()&&p.imgDay)?L.day*.35:L.day;
+ $('scene-bg').style.filter=(isDaytime()&&p.imgDay)?`brightness(1.02) saturate(1.02)${L.tint}`:`brightness(${L.out}) saturate(${L.sat})${L.tint}`;
+ $('scene-home').style.filter=`brightness(${L.inn})`;
+ $('place-name').textContent=p.name;
+ $('place-sub').textContent=p.sub+' · '+p.env.label;
+ $('clock-t').textContent=clockStr();
+ $('clock-d').textContent='旅程第 '+S.day+' 天';
+ statusChips('st-');
+ const cool=$('st-cool');
+ if(S.cooldown>0){cool.style.display='';cool.textContent='🔧 冷却 '+fmtCooldown(S.cooldown)}
+ else cool.style.display='none';
+ startFx(p.weather);
+}
+/* ---- 下车 / 子场景 ---- */
+function nodeDef(){return curNode==='main'?null:SUB[S.place][curNode]}
+
+/* 子场景单图制: 天体由代码按时间/天气画 (阴天雨雪辐射雾不画太阳月亮) */
+function drawCelestial(p,nd){
+ const c=$('celestial');if(!c)return;
+ const W=c.width=c.offsetWidth||390,H=c.height=c.offsetHeight||844;
+ const x=c.getContext('2d');x.clearRect(0,0,W,H);
+ if(!nd)return; /* 主场景双图自带天体 */
+ const clear=p.weather==='clear';
+ if(isDaytime()){
+  /* 白天: 天空水洗压掉夜图星月 + 晴天贴太阳 (位置随时间走弧线) */
+  const g=x.createLinearGradient(0,0,0,H*.62);
+  g.addColorStop(0,'rgba(150,200,240,.92)');g.addColorStop(.45,'rgba(160,205,240,.72)');g.addColorStop(1,'rgba(170,210,240,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H*.62);
+  if(clear){const f=(S.hour-6)/13,sx=W*(.15+.7*f),sy=H*(.30-.20*Math.sin(Math.PI*f));
+   const rg=x.createRadialGradient(sx,sy,4,sx,sy,70);
+   rg.addColorStop(0,'rgba(255,244,200,.95)');rg.addColorStop(.25,'rgba(255,230,160,.55)');rg.addColorStop(1,'rgba(255,230,160,0)');
+   x.fillStyle=rg;x.beginPath();x.arc(sx,sy,70,0,7);x.fill();
+   x.fillStyle='#fff3c4';x.beginPath();x.arc(sx,sy,17,0,7);x.fill();}
+ }else if(clear){
+  /* 夜里晴天: 星星 + 月亮 (位置随时间) */
+  let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  x.fillStyle='rgba(255,255,255,.8)';
+  for(let i=0;i<90;i++){const sx=rnd()*W,sy=rnd()*H*.45;x.globalAlpha=.25+rnd()*.7;x.fillRect(sx,sy,1.6,1.6)}
+  x.globalAlpha=1;
+  const f=((S.hour+24-18)%24)/13,mx=W*(.15+.7*Math.min(1,f)),my=H*(.28-.16*Math.sin(Math.PI*Math.min(1,f)));
+  const rg=x.createRadialGradient(mx,my,4,mx,my,54);
+  rg.addColorStop(0,'rgba(220,232,255,.8)');rg.addColorStop(1,'rgba(220,232,255,0)');
+  x.fillStyle=rg;x.beginPath();x.arc(mx,my,54,0,7);x.fill();
+  x.fillStyle='#eef2f8';x.beginPath();x.arc(mx,my,15,0,7);x.fill();
+  x.fillStyle='rgba(160,175,200,.35)';x.beginPath();x.arc(mx-5,my-3,3.4,0,7);x.arc(mx+6,my+5,2.4,0,7);x.fill();
+ }
+}
+function renderOutside(text){
+ const p=PLACES[S.place],nd=nodeDef();
+ const L=lightLevel(p);
+ if(nd&&nd.img){$('out-bg').src=sceneImg(nd);$('out-bg').style.display='block';$('out-ph').style.display='none'}
+ else if(nd){$('out-bg').style.display='none';$('out-ph').style.display='flex';
+  $('out-ph-ic').textContent=nd.icon;$('out-ph-txt').innerHTML=nd.name+'<br>子场景图待生成'}
+ else{$('out-bg').src=sceneImg(p);$('out-bg').style.display='block';$('out-ph').style.display='none'}
+ const _dayImg=isDaytime()&&((nd&&nd.imgDay)||(!nd&&p.imgDay));
+ $('out-bg').style.filter=_dayImg?`brightness(1.02) saturate(1.02)${L.tint}`:(nd&&isDaytime())?`brightness(1.45) saturate(.82)${L.tint}`:`brightness(${L.out}) saturate(${L.sat})${L.tint}`;
+ drawCelestial(p,nd);
+ $('out-name').textContent=nd?nd.name:p.name;
+ $('out-sub').textContent=(nd?nd.sub:p.sub)+' · '+p.env.label;
+ $('out-clock').innerHTML=clockStr()+'<small>旅程第 '+S.day+' 天</small>';
+ statusChips('ost-');
+ if(text!==undefined)$('out-narr').textContent=text;
+ const links=(nd?nd.links:SUB[S.place].main.links)||[];
+ let html='';
+ links.forEach(l=>{
+  const target=l.to==='main'?null:SUB[S.place][l.to];
+  const gate=target&&target.gate&&S.fitness<target.gate;
+  html+=`<div class="oact${gate?' gate':''}" onclick="goNode('${l.to}')"><span>${target?target.icon:'🚐'}</span>${l.dir} ${target?target.name:p.name}${gate?' 🔒':''}</div>`;
+ });
+ if(nd){
+  html+=`<div class="oact" onclick="exploreNode()"><span>🔍</span>探索·半天</div>`;
+  html+=`<div class="oact" onclick="gatherNode()"><span>🧺</span>采集·2时</div>`;
+ }
+ html+=`<div class="oact" onclick="exerciseOut()"><span>🏃</span>${p.exercise}·1时</div>`;
+ html+=`<div class="oact" onclick="show('home')"><span>🚐</span>回车上</div>`;
+ $('out-actions').innerHTML=html;
+ startFx(p.weather,'out-fx');
+}
+function goNode(to){
+ if(busy)return;
+ if(to!=='main'){
+  const t=SUB[S.place][to];
+  if(t.gate&&S.fitness<t.gate){
+   toast('🔒 '+t.name+'需要体能 '+t.gate+'，你现在 '+Math.round(S.fitness)+'。多运动、多吃蛋白质，体能涨上来再来。');
+   return;
+  }
+ }
+ curNode=to;
+ const nd=nodeDef();
+ renderOutside(nd?nd.desc:WALK_TEXT[S.place][Math.floor(Math.random()*WALK_TEXT[S.place].length)]);
+}
+function harshExtra(n){if(PLACES[S.place].env.rate<0)S.endurance=clamp(S.endurance-n,0,endCap())}
+function gainText(gains){
+ const parts=Object.entries(gains).filter(([,v])=>v>0).map(([k,v])=>k+' +'+v);
+ return parts.length?parts.join(' · '):'没找到什么有用的';
+}
+function exploreNode(){
+ if(busy||curNode==='main')return;busy=true;
+ const nd=nodeDef(),key=S.place+':'+curNode,n=S.explore[key]||0;
+ S.explore[key]=n+1;
+ const loot=nd.loot,gains={};
+ const ingN=n===0?2:(Math.random()<.75?1:0);
+ for(let i=0;i<ingN;i++){const ing=loot.ing[Math.floor(Math.random()*loot.ing.length)];
+  gains[ing]=(gains[ing]||0)+addInv(ing,1)}
+ let beansN=0;
+ if(n===0)beansN=loot.beans>=.5?2:(loot.beans>=.3?1:(Math.random()<loot.beans?1:0));
+ else if(Math.random()<loot.beans/Math.max(1,n))beansN=1;
+ if(beansN)gains['☕咖啡豆']=addBeans(beansN);
+ let partsN=0;
+ if(n===0)partsN=loot.parts>=.8?2:1;
+ else if(Math.random()<loot.parts/Math.max(1,n))partsN=1;
+ if(partsN){S.parts+=partsN;gains['🔩零件']=partsN}
+ advance(4);harshExtra(4);
+ bump(3,-12,-8);S.today.exercise+=120;
+ const ev=eventStep('explore',curNode);
+ save();busy=false;
+ renderOutside((ev?ev+' ':'')+'你在'+nd.name+'探索了半天。收获：'+gainText(gains)+'。运动量 +120 大卡。'+
+  (PLACES[S.place].env.rate<0?'（暴露在'+PLACES[S.place].env.label+'环境里，车体耐受额外 -4）':''));
+}
+function gatherNode(){
+ if(busy||curNode==='main')return;busy=true;
+ const nd=nodeDef(),key=S.place+':'+curNode,n=S.gather[key]||0;
+ S.gather[key]=n+1;
+ const pool=(nd.loot&&nd.loot.ing)||PLACES[S.place].gather;
+ const cnt=n>=4?0:(n>=2?1:2),gains={};
+ for(let i=0;i<cnt;i++){
+  const ing=pool[Math.floor(Math.random()*pool.length)];
+  if(ing==='咖啡豆')gains['☕咖啡豆']=(gains['☕咖啡豆']||0)+addBeans(1);
+  else gains[ing]=(gains[ing]||0)+addInv(ing,1);
+ }
+ advance(2);harshExtra(2);
+ bump(2,-6,-5);S.today.exercise+=60;
+ save();busy=false;
+ renderOutside(cnt?'你在'+nd.name+'采集了两个小时：'+gainText(gains)+'。运动量 +60 大卡。'
+  :'这里已经被你采得差不多了，什么也没找到。换个地方，或者等下次再来。');
+}
+function exerciseOut(){
+ if(busy)return;busy=true;
+ const p=PLACES[S.place];
+ advance(1);harshExtra(2);
+ bump(4,-10,-6);S.today.exercise+=280;
+ save();busy=false;
+ renderOutside('你'+p.exercise+'了一个小时，汗透了衣服，整个人却轻快起来。运动量 +280 大卡（今日累计 '+S.today.exercise+'）。'+
+  (p.env.rate<0?'（'+p.env.label+'环境里运动，车体耐受额外 -2）':''));
+}
+/* ================= 车内动作 ================= */
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{
  if(busy)return;
  b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),450);
  const a=b.dataset.a;
  if(a==='map'){show('world');return}
  if(a==='album'){show('album');return}
+ if(a==='rv'){show('rv');return}
  if(a==='sound'){toggleSound();return}
- if(a==='walk'){bump(9,-6,-5);advance(1);save();renderHome();show('outside');renderOutside();return}
- const p=PLACES[S.place],step=S.step[S.place]||0;
- if(a==='sleep'){
-   busy=true;$('dim').style.opacity=.92;
-   setTimeout(()=>{$('dim').style.opacity=0;busy=false;advance(8);doAction('sleep')},1600);
-   sfx('sleep');narr('你钻进被窝，绗缝被蓬松又暖和……');return;
+ if(a==='walk'){curNode='main';show('outside');
+  renderOutside(WALK_TEXT[S.place][Math.floor(Math.random()*WALK_TEXT[S.place].length)]);return}
+ if(a==='cook'){openRecipes();return}
+ if(a==='coffee'){drinkCoffee();return}
+ if(a==='read'){
+  busy=true;advance(2);bump(7,-3,0);
+  const ev=eventStep('read');save();busy=false;sfx('read');
+  narr(ev||ACT_TEXT.read[Math.floor(Math.random()*ACT_TEXT.read.length)]);
+  renderHome();return;
  }
- advance(a==='read'?2:1);
- sfx(a);
- doAction(a);
+ if(a==='sleep'){sleepNow();return}
 });
-function bump(m,e,f){S.mood=Math.max(0,Math.min(100,S.mood+m));S.energy=Math.max(0,Math.min(100,S.energy+e));S.full=Math.max(0,Math.min(100,S.full+(f||0)))}
-function doAction(a){
- const eff={cook:[6,-4,45],coffee:[5,8,6],read:[7,-3,0],sleep:[8,45,-15]}[a]||[0,0,0];
- bump(eff[0],eff[1],eff[2]);
- const p=PLACES[S.place],step=S.step[S.place]||0;
- if(!S.done[S.place]&&p.event.steps[step]&&p.event.steps[step].need===a){
-   narr(p.event.steps[step].text);
-   S.step[S.place]=step+1;
-   if(S.step[S.place]>=p.event.steps.length){
-     S.done[S.place]=true;
-     if(!S.souvenirs.includes(S.place))S.souvenirs.push(S.place);
-     setTimeout(()=>toast('🎁 获得纪念品：'+p.event.souvenir.name+'（在纪念册里）'),600);
-   }
- }else{
-   const arr=ACT_TEXT[a];narr(arr[Math.floor(Math.random()*arr.length)]);
+function drinkCoffee(){
+ if(busy)return;
+ if(S.beans<1){
+  narr('咖啡豆用完了。豆子只能从事件和子场景探索里得——下车去周围找找，或者完成当地的事件。');
+  toast('☕ 没有咖啡豆了，去探索或做事件吧');return;
  }
- if(S.energy<25&&a!=='sleep')narr($('narr').textContent+'（眼皮直打架，该睡觉了。）');
- else if(S.full<25&&a!=='cook')narr($('narr').textContent+'（肚子咕咕叫，该煮点吃的了。）');
- save();renderHome();
+ busy=true;S.beans-=1;
+ advance(1);
+ const bonus=PLACES[S.place].env.label.indexOf('极寒')===0?3:0;
+ bump(5+bonus,8,6);S.today.intake+=15;
+ const ev=eventStep('coffee');save();busy=false;sfx('coffee');
+ narr((ev||ACT_TEXT.coffee[Math.floor(Math.random()*ACT_TEXT.coffee.length)])+'（咖啡豆剩 '+S.beans+'）');
+ renderHome();
 }
-function renderOutside(){
- const p=PLACES[S.place];
- $('out-bg').src=p.img;
- const L=lightLevel(p);
- $('out-bg').style.filter=`brightness(${L.out}) saturate(${L.sat})`;
- $('out-name').textContent=p.name;$('out-sub').textContent=p.sub+' · 下车散步';
- $('out-clock').innerHTML=clockStr()+'<br><small style="color:#bfae8c">旅程第 '+S.day+' 天</small>';
- $('ost-mood').textContent=$('st-mood').textContent;$('ost-energy').textContent=$('st-energy').textContent;$('ost-full').textContent=$('st-full').textContent;
- const arr=WALK_TEXT[S.place];
- $('out-narr').textContent=arr[Math.floor(Math.random()*arr.length)];
- startFx(p.weather,'out-fx');
+function sleepNow(){
+ if(busy)return;busy=true;
+ $('dim').style.opacity=.92;sfx('sleep');
+ narr('你钻进被窝，绗缝被蓬松又暖和……');
+ setTimeout(()=>{
+  $('dim').style.opacity=0;
+  let hours=(24-S.hour+7)%24;
+  if(hours<5)hours+=24;
+  const today={...S.today};
+  advance(hours);
+  bump(8,65,-15);
+  const ev=eventStep('sleep');
+  /* 身体结算: 净值=摄入-(基础1600+运动); 变化慢, 以周计 */
+  const net=today.intake-(1600+today.exercise);
+  S.bodyScore=clamp(S.bodyScore+clamp(net/600,-1,1.2),-20,20);
+  let fitDelta=0;
+  if(today.exercise>=300&&today.protein>=1)fitDelta=2;
+  else if(today.exercise>=300)fitDelta=1;
+  else if(today.exercise<100)fitDelta=-1.5;
+  S.fitness=clamp(S.fitness+fitDelta,0,100);
+  S.today={intake:0,exercise:0,protein:0};
+  save();busy=false;
+  narr(ev||ACT_TEXT.sleep[0]+'清晨的阳光落在窗台上，新的一天开始了。');
+  renderHome();
+  const trend=net>500?'吃得比消耗多，腰上悄悄攒了一点。':
+   net<-500?'消耗大于摄入，身体在变轻。':
+   fitDelta>0?'吃得够、动得也够，肌肉在悄悄长。':'收支大致平衡，身体保持原样。';
+  $('settle-panel').innerHTML=`<h2>🌅 晨间结算</h2>
+   <p class="desc">昨天摄入 ${today.intake} 大卡，运动 ${today.exercise} 大卡，净值 ${net>0?'+':''}${net} 大卡。${trend}</p>
+   <div class="nums"><div><b>${bodyType()}</b>当前体型</div><div><b>${Math.round(S.fitness)}</b>体能${fitDelta?'（'+(fitDelta>0?'+':'')+fitDelta+'）':''}</div><div><b>第 ${S.day} 天</b>旅程</div></div>
+   <button class="btn" onclick="closeSettle()">开始新的一天</button>`;
+  $('settle').classList.add('on');
+ },1600);
 }
-/* maps */
+function closeSettle(){$('settle').classList.remove('on');renderHome()}
+/* ---- 食谱 / 吃饭场景 / 合成 ---- */
+function openRecipes(){
+ const rows=RECIPES.map(r=>{
+  const lacks=Object.entries(r.cost).filter(([k,v])=>(S.inv[k]||0)<v);
+  const costTxt=Object.entries(r.cost).map(([k,v])=>k+'×'+v+'（有'+(S.inv[k]||0)+'）').join(' · ');
+  return `<div class="recipe${lacks.length?' off':''}" ${lacks.length?'':`onclick="cookRecipe('${r.id}')"`}>
+   <div class="ic">${r.icon}</div><div><h3>${r.name}</h3>
+   <p>${r.kcal} 大卡 · 心情 +${r.mood} · 饱腹 +${r.full}${r.protein?' · 蛋白质':''}<br>
+   <span class="${lacks.length?'lack':''}">食材：${costTxt}${lacks.length?' — 不够，去子场景采集':''}</span></p></div></div>`;
+ }).join('');
+ openSheet(`<h2>🍳 食谱</h2><p class="desc">用当地食材煮出来的菜才涨心情。煮饭+吃饭约 2 小时。食材背包 ${invCount()}/${slotCap()} 格。</p>
+  <div style="height:12px"></div>${rows}
+  <p class="meta">没有食材时，可以去房车一楼用合成机做营养块（只饱腹，不涨心情）。</p>
+  <button class="btn ghost" onclick="closeSheet()">先不煮了</button>`);
+}
+function eatOverlay(icon,name,desc,kcal,mood,full){
+ $('eat-panel').innerHTML=`<div class="food-ph"><span class="food-ic">${icon}</span><div class="ph-note">食物图待生成</div></div>
+  <h2>${name}</h2><p class="desc">${desc}</p>
+  <div class="nums"><div><b>${kcal}</b>大卡</div><div><b>${mood>0?'+':''}${mood}</b>心情</div><div><b>+${full}</b>饱腹</div></div>
+  <button class="btn" onclick="closeEat()">吃饱了</button>`;
+ $('eat').classList.add('on');
+}
+function closeEat(){$('eat').classList.remove('on');renderHome()}
+function cookRecipe(id){
+ if(busy)return;
+ const r=RECIPES.find(x=>x.id===id);
+ for(const[k,v]of Object.entries(r.cost))if((S.inv[k]||0)<v){toast('食材不够：'+k);return}
+ busy=true;closeSheet();
+ for(const[k,v]of Object.entries(r.cost)){S.inv[k]-=v;if(S.inv[k]<=0)delete S.inv[k]}
+ advance(2);
+ const bonus=PLACES[S.place].env.label.indexOf('极寒')===0?3:0;
+ bump(r.mood+bonus,-4,r.full);
+ S.today.intake+=r.kcal;if(r.protein)S.today.protein+=1;
+ const ev=eventStep('cook');save();busy=false;sfx('cook');
+ narr(ev||'你煮了'+r.name+'，香气充满小小的车厢。');
+ renderHome();
+ eatOverlay(r.icon,r.name,r.desc,r.kcal,r.mood+bonus,r.full);
+}
+function synthBlock(){
+ if(busy)return;
+ const d=synthDef();
+ if(protection()){toast('⚠️ 保护模式下合成机停机，先离开恶劣环境。');return}
+ if(S.fuel<d.fuel){toast('⛽ 燃料不够合成（需要 '+d.fuel+'），先慢充。');return}
+ busy=true;S.fuel-=d.fuel;
+ advance(1);bump(d.mood,-2,d.full);
+ S.today.intake+=d.kcal;save();busy=false;sfx('cook');
+ narr('合成机嗡嗡响了一阵，吐出一块'+d.name+'。');
+ eatOverlay('🍞',d.name,S.up.synth>=3?
+  '风味块带了一点说不清的甜香，口感还是橡皮擦，但至少不让人难过了。':
+  '灰白色的方块，温热，口感像没味道的橡皮擦。能填饱肚子，仅此而已——心情是食材煮出来的菜才给的。',
+  d.kcal,d.mood,d.full);
+ if($('scr-rv').classList.contains('on'))renderRV();
+}
+function slowCharge(){
+ if(busy)return;
+ if(S.fuel>=fuelCap()){toast('⛽ 燃料已经满了');return}
+ busy=true;advance(6);const g=addFuel(20);save();busy=false;
+ toast('🔋 慢充 6 小时，燃料 +'+Math.round(g)+'（现有 '+Math.floor(S.fuel)+'）');
+ if($('scr-rv').classList.contains('on'))renderRV();
+ else if($('scr-region').classList.contains('on')){/* 留在地图, 刷新提示 */}
+ else renderHome();
+}
+/* ================= 房车页 ================= */
+function setFloor(f){rvFloor=f;renderRV()}
+function renderRV(){
+ const p=PLACES[S.place],d=synthDef();
+ const invTxt=Object.entries(S.inv).length?
+  Object.entries(S.inv).map(([k,v])=>k+'×'+v).join(' · '):'（空，去子场景采集）';
+ let floorHtml='';
+ if(rvFloor===2){
+  floorHtml=`<img class="floor-img" src="assets/home.webp" alt="">
+   <p class="desc" style="font-size:13.5px;line-height:1.7;color:#e2d5b8">二楼是生活舱：床、灶台、书桌和那扇看遍世界的大窗。以后整体升级时，整层换一张更豪华的图。</p>
+   <div class="sec-t">🧍 身体</div>
+   <div class="kv"><span>体型</span><b>${bodyType()}</b></div>
+   <div class="kv"><span>体能（探索门槛的钥匙）</span><b>${Math.round(S.fitness)} / 100</b></div>
+   <div class="kv"><span>心情 / 精力 / 饱腹</span><b>${Math.round(S.mood)} / ${Math.round(S.energy)} / ${Math.round(S.full)}</b></div>`;
+ }else{
+  floorHtml=`<div class="floor-ph"><span class="big">⚙️</span>
+    <p><b style="color:#ffd98a">一楼动力舱 · 整图待生成</b><br>引擎核心 + 食物合成机 + 仓储<br>整图生成后替换这里，不拼贴零件图</p></div>
+   <div class="kv"><span>🔧 引擎状态</span><b>${S.cooldown>0?'冷却中，还剩 '+fmtCooldown(S.cooldown):'已就绪，可以出发'}</b></div>
+   <div class="kv"><span>🛡️ 车体耐受（${p.env.label}）</span><b>${Math.round(S.endurance)} / ${endCap()}${protection()?' · 保护模式':''}</b></div>
+   <div class="kv"><span>🍞 合成机</span><b>${d.name}：耗燃料 ${d.fuel} · ${d.kcal} 大卡 · 心情 ${d.mood>0?'+'+d.mood:'+0'}</b></div>
+   <button class="btn" onclick="synthBlock()" ${protection()||S.fuel<d.fuel?'disabled':''}>${protection()?'保护模式 · 合成机停机':'合成一块'+d.name+'（燃料 -'+d.fuel+'，约 1 小时）'}</button>
+   <button class="btn ghost" onclick="slowCharge()" ${S.fuel>=fuelCap()?'disabled':''}>🔋 燃料慢充（6 小时，+20）</button>`;
+ }
+ const ups=UPGRADES.map(u=>{
+  const l=S.up[u.id],maxed=l>=3,cost=maxed?null:u.costs[l];
+  return `<div class="up-row"><div class="ic">${u.icon}</div>
+   <div style="flex:1"><h3>${u.name} Lv${l}${maxed?'（满级）':''}</h3><p>${u.desc(l)}</p></div>
+   <button class="up-btn" onclick="buyUpgrade('${u.id}')" ${maxed||S.parts<cost?'disabled':''}>${maxed?'满级':'升级 🔩'+cost}</button></div>`;
+ }).join('');
+ $('rv').innerHTML=`<h1>暖港号</h1><div class="sub">停靠在${p.name}（${p.env.label}）· 旅程第 ${S.day} 天 · ${clockStr()}</div>
+  <div class="floor-tabs">
+   <button class="${rvFloor===2?'on':''}" onclick="setFloor(2)">🛏️ 二楼 · 生活舱</button>
+   <button class="${rvFloor===1?'on':''}" onclick="setFloor(1)">⚙️ 一楼 · 动力舱</button>
+  </div>
+  ${floorHtml}
+  <div class="sec-t">🎒 资源</div>
+  <div class="kv"><span>⛽ 燃料</span><b>${Math.floor(S.fuel)} / ${fuelCap()}</b></div>
+  <div class="kv"><span>☕ 咖啡豆（只从事件/探索得）</span><b>${S.beans} / ${beanCap()}</b></div>
+  <div class="kv"><span>🔩 零件（升级/维修）</span><b>${S.parts}</b></div>
+  <div class="kv"><span>🥬 食材 ${invCount()}/${slotCap()} 格</span><b style="text-align:right;max-width:62%">${invTxt}</b></div>
+  <div class="sec-t">⬆️ 房车升级</div>${ups}`;
+}
+function buyUpgrade(id){
+ if(busy)return;
+ const u=UPGRADES.find(x=>x.id===id),l=S.up[id];
+ if(l>=3)return;
+ const cost=u.costs[l];
+ if(S.parts<cost){toast('🔩 零件不够（需要 '+cost+'，现有 '+S.parts+'），去探索或完成事件。');return}
+ busy=true;S.parts-=cost;S.up[id]=l+1;
+ if(id==='shield')S.endurance=clamp(S.endurance+([100,130,170,220][l+1]-[100,130,170,220][l]),0,endCap());
+ if(id==='engine')S.cooldown=Math.min(S.cooldown,cooldownHours());
+ save();busy=false;sfx('travel');
+ toast('⬆️ '+u.name+' 升到 Lv'+(l+1)+'！');
+ renderRV();
+}
+/* ================= 地图与行驶 ================= */
 function pinHTML(x,y,icon,label,sub,cls,onclick){
  return `<div class="pin ${cls}" style="left:${x}%;top:${y}%" onclick="${onclick}"><div class="dot">${icon}</div><div class="lbl">${label}</div>${sub?`<div class="st">${sub}</div>`:''}</div>`;
 }
@@ -282,7 +820,7 @@ function renderWorld(){
 }
 function regionTap(id){
  const r=REGIONS.find(r=>r.id===id);
- if(!r.open){openSheet(`<h2>${r.name}</h2><p class="desc">这片区域还去不了。暖港号现在只能在陆地上悬浮移动，跨海需要把车装进船里。</p><div class="meta">🔒 ${r.lock}<br>完成更多地点的事件，攒够旅费就能升级载具。</div><button class="btn ghost" onclick="closeSheet()">知道了</button>`);return}
+ if(!r.open){openSheet(`<h2>${r.name}</h2><p class="desc">这片区域还去不了。暖港号现在只能在陆地上悬浮移动，跨海需要把车装进船里。</p><div class="meta">🔒 ${r.lock}<br>完成更多地点的事件，攒够零件升级载具。</div><button class="btn ghost" onclick="closeSheet()">知道了</button>`);return}
  show('region');
 }
 function renderRegion(){
@@ -292,21 +830,63 @@ function renderRegion(){
   return pinHTML(p.x,p.y,p.icon,p.name,st,S.place===id?'here':'',`placeTap('${id}')`);
  }).join('');
 }
+function travelCost(id){return Math.ceil(DIST[S.place][id]*fuelFactor())}
+function travelHours(id){return Math.max(3,Math.ceil(DIST[S.place][id]/6))}
 function placeTap(id){
  const p=PLACES[id],here=S.place===id;
  const ev=S.done[id]?'✓ 事件已完成，纪念品在纪念册里':`事件「${p.event.title}」进度 ${S.step[id]||0}/${p.event.steps.length}`;
- openSheet(`<h2>${p.icon} ${p.name}</h2><p class="desc">${p.desc}</p><div class="meta">${ev}</div>
- ${here?'<button class="btn" disabled>暖港号就在这里</button>':`<button class="btn" onclick="travelTo('${id}')">出发去${p.name}</button>`}
- <button class="btn ghost" onclick="closeSheet()">再看看</button>`);
+ if(here){
+  openSheet(`<h2>${p.icon} ${p.name}</h2><p class="desc">${p.desc}</p>
+   <div class="meta">环境：${p.env.label}（耐受 ${p.env.rate>0?'+':''}${p.env.rate}/天）· 当前耐受 ${Math.round(S.endurance)}/${endCap()}<br>
+   引擎：${S.cooldown>0?'冷却中，还剩 '+fmtCooldown(S.cooldown):'已就绪'}<br>${ev}</div>
+   <button class="btn" disabled>暖港号就在这里</button>
+   <button class="btn ghost" onclick="closeSheet()">知道了</button>`);
+  return;
+ }
+ const cost=travelCost(id),hrs=travelHours(id);
+ const endAfter=Math.min(endCap(),S.endurance+20/24*hrs);
+ const stay=stayDays(id,endAfter),coolD=cooldownHours()/24;
+ const stayTxt=stay===Infinity?'不限（耐受回复）':'约 '+stay.toFixed(1)+' 天';
+ const margin=stay-coolD;
+ const warn=stay!==Infinity&&margin<1;
+ const coolBlock=S.cooldown>0,fuelBlock=S.fuel<cost;
+ openSheet(`<h2>${p.icon} ${p.name}</h2><p class="desc">${p.desc}</p>
+  <div class="meta">环境：<b>${p.env.label}</b>（耐受 ${p.env.rate>0?'+':''}${p.env.rate}/天）<br>
+  预估可停留：${stayTxt} · 抵达后引擎冷却：${fmtCooldown(cooldownHours())}
+  ${warn?'<br><span class="red">⚠️ 停留余量不足 1 天：冷却没结束耐受就可能见底，探索要算着来，或先升级防护/引擎。</span>':''}<br>
+  行驶：约 ${hrs} 小时 · 燃料 -${cost}（现有 ${Math.floor(S.fuel)}）<br>${ev}</div>
+  <button class="btn" onclick="travelTo('${id}')" ${coolBlock||fuelBlock?'disabled':''}>${
+   coolBlock?'🔧 引擎冷却中（还剩 '+fmtCooldown(S.cooldown)+'）':
+   fuelBlock?'⛽ 燃料不够（需要 '+cost+'）':'出发去'+p.name}</button>
+  ${coolBlock?`<button class="btn danger" onclick="travelTo('${id}',true)">🚨 紧急强行启动（额外燃料 -15 · 零件 -${Math.min(2,S.parts)} · 耐受 -10）</button>`:''}
+  ${fuelBlock?`<button class="btn ghost" onclick="slowCharge();placeTap('${id}')">🔋 原地慢充燃料（6 小时，+20）</button>`:''}
+  <button class="btn ghost" onclick="closeSheet()">再看看</button>`);
 }
-function travelTo(id){
- closeSheet();
+function travelTo(id,emergency){
+ if(busy||id===S.place)return;
+ const cost=travelCost(id),hrs=travelHours(id);
+ if(S.cooldown>0&&!emergency){toast('🔧 引擎还在冷却（还剩 '+fmtCooldown(S.cooldown)+'）');return}
+ let fuelNeed=cost+(emergency?15:0);
+ if(S.fuel<fuelNeed){
+  if(!(emergency&&protection()&&S.fuel>=cost)){toast('⛽ 燃料不够（需要 '+fuelNeed+'，现有 '+Math.floor(S.fuel)+'），先慢充。');return}
+  fuelNeed=S.fuel; /* 保护模式下紧急出发: 燃料有多少扣多少, 不困死 */
+ }
+ busy=true;closeSheet();
+ S.fuel-=fuelNeed;
+ if(emergency){S.parts-=Math.min(2,S.parts);S.endurance=clamp(S.endurance-10,0,endCap())}
+ advance(hrs,{travel:true});
+ S.place=id;S.cooldown=cooldownHours();curNode='main';
+ Object.keys(S.gather).forEach(k=>{if(k.indexOf(id+':')===0)delete S.gather[k]});
+ bump(6,-6,-8);save();
  const p=PLACES[id];
- $('travel-txt').innerHTML=`暖港号悬浮起来，沿着夜色向${p.name}驶去……<br>你在车里泡了杯茶，窗外的风景慢慢换了模样。`;
- $('travel').classList.add('on');
+ $('travel-txt').innerHTML=(emergency?'引擎被强行唤醒，发出不满的轰鸣——':'')+
+  `暖港号悬浮起来，向${p.name}驶去……<br>约 ${hrs} 小时后抵达，引擎将冷却 ${fmtCooldown(S.cooldown)}。`;
+ $('travel').classList.add('on');sfx('travel');
  let w=0;const bar=$('travel-bar');bar.style.width='0';
- const iv=setInterval(()=>{w+=4;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
-   $('travel').classList.remove('on');S.place=id;advance(3);bump(6,-6,-8);save();show('home');renderHome();narr(p.arrive);if(soundOn){startAmbience(p.weather);sfx('travel')}
+ const iv=setInterval(()=>{w+=5;bar.style.width=w+'%';if(w>=100){clearInterval(iv);
+   $('travel').classList.remove('on');busy=false;
+   show('home');narr(p.arrive);
+   if(soundOn)startAmbience(p.weather);
  }},90);
 }
 function openSheet(html){$('sheet').innerHTML=html;$('sheet').classList.add('on')}
@@ -319,34 +899,32 @@ function renderAlbum(){
  $('album').innerHTML=`<h1>纪念册</h1><div class="sub">每件纪念品，都是一段路。已收集 ${S.souvenirs.length}/${Object.keys(PLACES).length}</div>${items}
  <div class="card empty"><div class="ic">🧊</div><div><h3>冰墙之外</h3><p>终极目标：穿过冰墙，去看看墙外的世界。</p></div></div>`;
 }
-/* weather fx */
+/* ================= 天气粒子 ================= */
 let fxTimer=null;
 function startFx(kind,cid){
- const c=$(cid||'fx'),ctx=c.getContext('2d');
+ const c=$(cid||'fx');if(!c)return;
  c.width=c.offsetWidth||Math.min(window.innerWidth,520);c.height=c.offsetHeight||window.innerHeight;
  if(fxTimer)cancelAnimationFrame(fxTimer);
- if(kind==='clear'){ctx.clearRect(0,0,c.width,c.height);return}
- const N=kind==='snow'?90:130;
- const ps=Array.from({length:N},()=>({x:Math.random()*c.width,y:Math.random()*c.height,s:.6+Math.random()*1.6,v:kind==='snow'?.4+Math.random()*.8:9+Math.random()*7,d:Math.random()*Math.PI*2}));
+ if(kind==='clear'){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);return}
+ const ctx=c.getContext('2d');
+ const N=kind==='rain'?130:90;
+ const ps=Array.from({length:N},()=>({x:Math.random()*c.width,y:Math.random()*c.height,s:.6+Math.random()*1.6,v:kind==='rain'?9+Math.random()*7:.3+Math.random()*.7,d:Math.random()*Math.PI*2}));
  (function loop(){
   ctx.clearRect(0,0,c.width,c.height);
-  if(kind==='snow'){ctx.fillStyle='rgba(255,255,255,.85)';
-   ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.d+=.01)*.4;if(p.y>c.height){p.y=-4;p.x=Math.random()*c.width}
-    ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()});
-  }else{ctx.strokeStyle='rgba(190,210,240,.45)';ctx.lineWidth=1;
+  if(kind==='rain'){ctx.strokeStyle='rgba(190,210,240,.45)';ctx.lineWidth=1;
    ps.forEach(p=>{p.y+=p.v;p.x+=1.6;if(p.y>c.height){p.y=-14;p.x=Math.random()*c.width}
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+13);ctx.stroke()});
+  }else{ /* snow / ash(辐射灰烬, 灰绿色慢飘) */
+   ctx.fillStyle=kind==='ash'?'rgba(170,200,160,.5)':'rgba(255,255,255,.85)';
+   ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.d+=.01)*.4;if(p.y>c.height){p.y=-4;p.x=Math.random()*c.width}
+    ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()});
   }
   fxTimer=requestAnimationFrame(loop);
  })();
 }
-
-/* ===== generative music & ambience ===== */
+/* ================= 生成式音乐与环境声 ================= */
 let AC=null,master=null,soundOn=false,musicTimer=null,ambNodes=[];
-const SCALES={qinghai:[220,261.6,329.6,392,440,523.3],temple:[196,246.9,293.7,392,493.9],jiangnan:[293.7,349.2,392,440,587.3]};
-function audioInit(){
- AC=new (window.AudioContext||window.webkitAudioContext)();
-}
+function audioInit(){AC=new (window.AudioContext||window.webkitAudioContext)()}
 function ensureMaster(){
  if(master)return;
  master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
@@ -362,7 +940,6 @@ function makeDelay(){
  delaySend=AC.createGain();delaySend.gain.value=1;delaySend.connect(d);
 }
 function pluck(freq,vol,dur){
- // piano-ish: fundamental + harmonics, soft attack
  [[1,1],[2,.35],[3,.12]].forEach(([m,a])=>{
   const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
   o.type='sine';o.frequency.value=freq*m;
@@ -395,9 +972,9 @@ function startAmbience(weather){
   const src=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
   f.type='lowpass';f.frequency.value=1100;g.gain.value=.14;
   src.connect(f);f.connect(g);g.connect(master);src.start();ambNodes=[src];
- }else if(weather==='snow'){
+ }else if(weather==='snow'||weather==='ash'){ /* 风声: 雪原 / 辐射荒原共用 */
   const src=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
-  f.type='bandpass';f.frequency.value=420;f.Q.value=.5;g.gain.value=.05;
+  f.type='bandpass';f.frequency.value=weather==='ash'?300:420;f.Q.value=.5;g.gain.value=.05;
   lfo.frequency.value=.06;lg.gain.value=.028;lfo.connect(lg);lg.connect(g.gain);
   src.connect(f);f.connect(g);g.connect(master);src.start();lfo.start();ambNodes=[src,lfo];
  }
@@ -405,7 +982,8 @@ function startAmbience(weather){
 function stopAmbience(){ambNodes.forEach(n=>{try{n.stop()}catch(e){}});ambNodes=[]}
 const PROG={qinghai:[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]],
  temple:[[196,246.9,293.7],[146.8,196,246.9],[164.8,220,261.6],[130.8,164.8,196]],
- jiangnan:[[293.7,349.2,440],[261.6,329.6,392],[220,261.6,329.6],[246.9,293.7,392]]};
+ jiangnan:[[293.7,349.2,440],[261.6,329.6,392],[220,261.6,329.6],[246.9,293.7,392]],
+ huijin:[[110,130.8,164.8],[98,146.8,196],[87.3,130.8,174.6],[110,164.8,220]]};
 let chordIdx=0;
 function musicLoop(){
  if(!soundOn)return;
@@ -413,7 +991,6 @@ function musicLoop(){
  const chord=prog[chordIdx%prog.length];chordIdx++;
  chord.forEach(f=>pad(f/2,.028,11));
  pad(chord[0]/4,.04,11);
- // gentle arpeggio melody over the chord, stepwise
  const notes=[...chord,chord[0]*2,chord[1]*2];
  let t=600+Math.random()*600;
  const count=3+Math.floor(Math.random()*3);
@@ -433,7 +1010,6 @@ function toggleSound(){
  $('sound-ic').textContent=soundOn?'🔊':'🔇';
  if(soundOn){ensureMaster();startAmbience(PLACES[S.place].weather);musicLoop();toast('🎵 音乐与环境声已开')}
  else{stopAmbience();clearTimeout(musicTimer);
-  // 断开旧 master: 已排进队列的 pad/pluck 全部静音, 不用等它播完; 下次开声重建
   if(master){const m=master;master=null;delaySend=null;m.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>{try{m.disconnect()}catch(e){}},250)}}
 }
 function sfx(kind){
@@ -446,14 +1022,17 @@ function sfx(kind){
  if(kind==='sleep'){pad(196,.06,4);pad(294,.04,4)}
  if(kind==='travel'){[330,392,494].forEach((f,i)=>setTimeout(()=>pluck(f,.09,2),i*260))}
 }
-
 window.addEventListener('resize',()=>{
- // 手机地址栏收起/旋转都会触发 resize: 只重画当前画面, 别把下车界面的雨雪粒子掐掉
  if($('scr-outside').classList.contains('on'))startFx(PLACES[S.place].weather,'out-fx');
  else if($('scr-home').classList.contains('on'))renderHome();
 });
 renderHome();
 narr(PLACES[S.place].arrive);
+/* 验收钩子: 供本地自动化测试读取状态/驱动逻辑, 不影响游玩 */
+window.__game={get S(){return S},advance,travelTo,cookRecipe,drinkCoffee,sleepNow,
+ buyUpgrade,synthBlock,slowCharge,exploreNode,gatherNode,exerciseOut,goNode,
+ show,placeTap,openRecipes,renderRV,setFloor,bodyType,stayDays,travelCost,
+ setNode:n=>{curNode=n},getNode:()=>curNode,save};
 </script>
 </body>
 </html>
