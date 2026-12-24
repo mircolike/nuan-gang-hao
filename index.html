@@ -455,8 +455,7 @@ function advance(hours,opts){
    if(S.blocks>=d.cap)S.synthProg=0;
   }
  }
- S.energy=clamp(S.energy-hours*3,0,100);
- S.full=clamp(S.full-hours*4,0,100);
+ if(!opts.sleep){S.energy=clamp(S.energy-hours*1.5,0,100);S.full=clamp(S.full-hours*2.5,0,100)}
  const rate=opts.travel?20:p.env.rate;
  S.endurance=clamp(S.endurance+rate/24*hours,0,endCap());
  if(!opts.travel&&p.env.heatFuel&&!protection()){
@@ -464,7 +463,7 @@ function advance(hours,opts){
   if(S.fuel>=need)S.fuel-=need;
   else{S.endurance=clamp(S.endurance-(need-S.fuel)*4,0,endCap());S.fuel=0}
  }
- if(protection()&&!opts.travel){S.mood=clamp(S.mood-hours*2,0,100);S.energy=clamp(S.energy-hours*2,0,100)}
+ if(protection()&&!opts.travel&&!opts.sleep){S.mood=clamp(S.mood-hours*2,0,100);S.energy=clamp(S.energy-hours*2,0,100)}
  S.cooldown=Math.max(0,S.cooldown-hours);
  S.hour+=hours;while(S.hour>=24){S.hour-=24;S.day++}
  if(S.endurance>30)warnedEnd=false;
@@ -559,7 +558,7 @@ function lightLevel(p){
 }
 function statusChips(prefix){
  const moodTxt=S.mood>=80?'心情很好':S.mood>=60?'心情不错':S.mood>=40?'心情平平':'有点低落';
- const enTxt=S.energy>=75?'精神饱满':S.energy>=50?'有点倦了':S.energy>=25?'很困':'困得睁不开眼';
+ const enTxt=S.energy>=70?'精神饱满':S.energy>=45?'状态不错':S.energy>=25?'有点倦了':'很困了';
  const fullTxt=S.full>=80?'吃得很饱':S.full>=55?'不饿':S.full>=30?'有点饿':'饿坏了';
  $(prefix+'mood').textContent='😊 '+moodTxt;
  $(prefix+'energy').textContent='⚡ '+enTxt;
@@ -689,7 +688,7 @@ function exploreNode(){
  else if(Math.random()<loot.parts/Math.max(1,n))partsN=1;
  if(partsN){S.parts+=partsN;gains['🔩零件']=partsN}
  advance(4);harshExtra(4);
- bump(3,-12,-8);S.today.exercise+=120;
+ bump(3,-6,-8);S.today.exercise+=120;
  const ev=eventStep('explore',curNode);
  save();busy=false;
  renderOutside((ev?ev+' ':'')+'你在'+nd.name+'探索了半天。收获：'+gainText(gains)+'。运动量 +120 大卡。'+
@@ -707,7 +706,7 @@ function gatherNode(){
   else gains[ing]=(gains[ing]||0)+addInv(ing,1);
  }
  advance(2);harshExtra(2);
- bump(2,-6,-5);S.today.exercise+=60;
+ bump(2,-3,-5);S.today.exercise+=60;
  save();busy=false;
  renderOutside(cnt?'你在'+nd.name+'采集了两个小时：'+gainText(gains)+'。运动量 +60 大卡。'
   :'这里已经被你采得差不多了，什么也没找到。换个地方，或者等下次再来。');
@@ -803,8 +802,8 @@ function sleepNow(){
   let hours=(24-S.hour+7)%24;
   if(hours<5)hours+=24;
   const today={...S.today};
-  advance(hours);
-  bump(8,65,-15);
+  advance(hours,{sleep:true});
+  bump(8,0,-15);S.energy=clamp(Math.max(S.energy,hours>=7?100:S.energy+hours*10),0,100);
   const ev=eventStep('sleep');
   /* 身体结算: 净值=摄入-(基础1600+运动); 变化慢, 以周计 */
   const net=today.intake-(1600+today.exercise);
