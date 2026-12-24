@@ -121,6 +121,8 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
 .up-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #rv .up-grid .up-row{flex-direction:column;align-items:stretch;margin-bottom:0;gap:5px}
 #rv .up-grid .up-btn{width:100%}
+.floor-wrap{height:17dvh;border-radius:16px;overflow:hidden;background-size:cover;background-position:center 32%;margin-bottom:8px}
+.floor-img2{width:100%;height:100%;object-fit:cover;object-position:center 32%;display:block}
 #travel{background-size:cover;background-position:center}
 #travel p{text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .floor-ph{border:1.5px dashed rgba(216,190,140,.55);border-radius:16px;padding:26px 18px;text-align:center;margin-bottom:12px;
@@ -177,7 +179,7 @@ body{background:#0b1220;color:#f3e9d2;font-family:"PingFang SC","Microsoft YaHei
   <div class="screen on" id="scr-home">
     <img id="scene-bg" alt="">
     <div id="scene-ph"><div><span class="big">☢️</span><p id="scene-ph-txt">灰烬镇主图待生成<br>（Gemini 出图后替换）</p></div></div>
-    <img id="scene-home" src="assets/home.webp" alt="">
+    <img id="scene-home" src="assets/home-alpha.webp" alt="">
     <canvas id="fx"></canvas>
     <div id="dim"></div><div id="daylight"></div>
     <div id="topbar">
@@ -614,7 +616,7 @@ function renderHome(){
  $('daylight').style.opacity=(isDaytime()&&p.imgDay)?L.day*.35:L.day;
  $('scene-bg').style.filter=(isDaytime()&&p.imgDay)?`brightness(1.02) saturate(1.02)${L.tint}`:`brightness(${L.out}) saturate(${L.sat})${L.tint}`;
  $('scene-home').style.filter=`brightness(${L.inn})`;
- const _hs=isDaytime()?'assets/home-day.webp':'assets/home-night.webp';if(!$('scene-home').src.endsWith(_hs))$('scene-home').src=_hs;
+
  $('place-name').textContent=p.name;
  $('place-sub').textContent=p.sub+' · '+p.env.label;
  $('clock-t').textContent=clockStr();
@@ -956,7 +958,7 @@ function renderRV(){
   Object.entries(S.inv).map(([k,v])=>k+'×'+v).join(' · '):'（空，去子场景采集）';
  let floorHtml='';
  if(rvFloor===2){
-  floorHtml=`<img class="floor-img" src="${isDaytime()?'assets/home-day.webp':'assets/home-night.webp'}" alt="">
+  floorHtml=`<div class="floor-wrap" style="background-image:url(${sceneImg(p)})"><img class="floor-img2" src="assets/home-alpha.webp" alt=""></div>
    <p class="desc" style="font-size:13.5px;line-height:1.7;color:#e2d5b8">二楼生活舱：床、灶台、书桌，和看遍世界的大窗。</p>
    <div class="kv-grid" style="margin-top:4px">
    <div class="kv"><span>体型</span><b>${bodyType()}</b></div>
